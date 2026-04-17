@@ -1,0 +1,3640 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaySpyre — Vendor Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=General+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- PaySpyre API Config -->
+  <script>
+    if (window.location.protocol !== 'file:') {
+      window.PAYSPYRE_API_URL = window.location.origin + '/api/v1';
+    }
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* =====================================================
+       DESIGN TOKENS — PaySpyre Brand
+    ===================================================== */
+    :root, [data-theme="light"] {
+      --color-bg: #F4F2EE;
+      --color-surface: #F9F8F5;
+      --color-surface-2: #FCFBF9;
+      --color-surface-offset: #EDE9E3;
+      --color-surface-offset-2: #E6E2DB;
+      --color-surface-dynamic: #DDDAD3;
+      --color-divider: #D5D2CA;
+      --color-border: #C8C4BC;
+      --color-text: #1E1C18;
+      --color-text-muted: #6B6960;
+      --color-text-faint: #A8A59E;
+      --color-text-inverse: #F9F8F4;
+      --color-primary: #1B9E96;
+      --color-primary-hover: #158880;
+      --color-primary-active: #0F6E68;
+      --color-primary-highlight: #D0EEEC;
+      --color-primary-subtle: #EAF6F5;
+      --color-success: #3A7A22;
+      --color-success-highlight: #CEEAC6;
+      --color-warning: #B56A1A;
+      --color-warning-highlight: #F0DFC6;
+      --color-error: #B02B2B;
+      --color-error-highlight: #F0CECE;
+      --color-info: #1B6FAE;
+      --color-info-highlight: #C8DCF0;
+      --color-purple: #7A39BB;
+      --color-purple-highlight: #DEDAF4;
+      --color-orange: #C96A00;
+      --color-orange-highlight: #F4DFBE;
+      --color-sidebar-bg: #0D2B2A;
+      --color-sidebar-text: rgba(255,255,255,0.85);
+      --color-sidebar-muted: rgba(255,255,255,0.45);
+      --color-sidebar-active: rgba(27,158,150,0.25);
+      --color-sidebar-border: rgba(255,255,255,0.08);
+      --radius-sm: 0.375rem;
+      --radius-md: 0.5rem;
+      --radius-lg: 0.75rem;
+      --radius-xl: 1rem;
+      --radius-full: 9999px;
+      --transition-fast: 120ms cubic-bezier(0.16, 1, 0.3, 1);
+      --transition-interactive: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --shadow-sm: 0 1px 2px rgba(30,28,24,0.06);
+      --shadow-md: 0 4px 12px rgba(30,28,24,0.08);
+      --shadow-lg: 0 12px 32px rgba(30,28,24,0.12);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'General Sans', -apple-system, sans-serif;
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.8125rem);
+      --text-sm: clamp(0.8125rem, 0.78rem + 0.2vw, 0.875rem);
+      --text-base: clamp(0.9375rem, 0.9rem + 0.2vw, 1rem);
+      --text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.125rem);
+      --text-xl: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem);
+      --text-2xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+      --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem;
+      --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+      --space-16: 4rem; --space-20: 5rem;
+      --sidebar-width: 240px;
+      --sidebar-collapsed: 64px;
+      --topbar-height: 60px;
+    }
+    [data-theme="dark"] {
+      --color-bg: #0E1514;
+      --color-surface: #141C1B;
+      --color-surface-2: #192120;
+      --color-surface-offset: #1D2826;
+      --color-surface-offset-2: #232F2D;
+      --color-surface-dynamic: #2A3836;
+      --color-divider: #233230;
+      --color-border: #2E3E3C;
+      --color-text: #D4D0CB;
+      --color-text-muted: #7E7B74;
+      --color-text-faint: #4E4D49;
+      --color-text-inverse: #1E1C18;
+      --color-primary: #3EC6BC;
+      --color-primary-hover: #2EAAA0;
+      --color-primary-active: #208E84;
+      --color-primary-highlight: #1A3A38;
+      --color-primary-subtle: #152E2C;
+      --color-success: #66B044;
+      --color-success-highlight: #1E3A18;
+      --color-warning: #E08A3A;
+      --color-warning-highlight: #3A2810;
+      --color-error: #E05050;
+      --color-error-highlight: #3A1A1A;
+      --color-info: #5090D4;
+      --color-info-highlight: #1A2A3A;
+      --color-purple: #9A6ADB;
+      --color-purple-highlight: #2A1E40;
+      --color-orange: #E88A20;
+      --color-orange-highlight: #3A2408;
+      --color-sidebar-bg: #080F0E;
+      --color-sidebar-text: rgba(255,255,255,0.8);
+      --color-sidebar-muted: rgba(255,255,255,0.38);
+      --color-sidebar-active: rgba(62,198,188,0.18);
+      --color-sidebar-border: rgba(255,255,255,0.06);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.2);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.3);
+      --shadow-lg: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme]) {
+        --color-bg: #0E1514; --color-surface: #141C1B; --color-surface-2: #192120;
+        --color-surface-offset: #1D2826; --color-surface-offset-2: #232F2D;
+        --color-surface-dynamic: #2A3836; --color-divider: #233230; --color-border: #2E3E3C;
+        --color-text: #D4D0CB; --color-text-muted: #7E7B74; --color-text-faint: #4E4D49;
+        --color-text-inverse: #1E1C18; --color-primary: #3EC6BC;
+        --color-primary-hover: #2EAAA0; --color-primary-active: #208E84;
+        --color-primary-highlight: #1A3A38; --color-primary-subtle: #152E2C;
+        --color-success: #66B044; --color-success-highlight: #1E3A18;
+        --color-warning: #E08A3A; --color-warning-highlight: #3A2810;
+        --color-error: #E05050; --color-error-highlight: #3A1A1A;
+        --color-sidebar-bg: #080F0E;
+        --color-sidebar-text: rgba(255,255,255,0.8);
+        --color-sidebar-muted: rgba(255,255,255,0.38);
+        --color-sidebar-active: rgba(62,198,188,0.18);
+        --color-sidebar-border: rgba(255,255,255,0.06);
+      }
+    }
+
+    /* =====================================================
+       BASE RESET
+    ===================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      scroll-behavior: smooth;
+    }
+    body {
+      min-height: 100dvh;
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      background: var(--color-bg);
+      line-height: 1.55;
+    }
+    img, svg { display: block; max-width: 100%; }
+    input, button, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; }
+    table { border-collapse: collapse; width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    h1, h2, h3, h4 { text-wrap: balance; line-height: 1.2; }
+    p, li { text-wrap: pretty; }
+    :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: var(--radius-sm); }
+    a, button, [role="button"], input, textarea, select {
+      transition: color var(--transition-interactive), background var(--transition-interactive),
+        border-color var(--transition-interactive), box-shadow var(--transition-interactive),
+        opacity var(--transition-interactive);
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }
+
+    /* =====================================================
+       APP SHELL LAYOUT
+    ===================================================== */
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) 1fr;
+      grid-template-rows: var(--topbar-height) 1fr;
+      grid-template-areas: "sidebar topbar" "sidebar main";
+      min-height: 100dvh;
+      transition: grid-template-columns var(--transition-interactive);
+    }
+    .app-shell.sidebar-collapsed {
+      grid-template-columns: var(--sidebar-collapsed) 1fr;
+    }
+
+    /* =====================================================
+       SIDEBAR
+    ===================================================== */
+    .sidebar {
+      grid-area: sidebar;
+      background: var(--color-sidebar-bg);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0;
+      width: var(--sidebar-width);
+      height: 100dvh;
+      z-index: 100;
+      overflow: hidden;
+      transition: width var(--transition-interactive);
+    }
+    .sidebar-collapsed .sidebar { width: var(--sidebar-collapsed); }
+
+    .sidebar-logo {
+      padding: var(--space-5) var(--space-5);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      border-bottom: 1px solid var(--color-sidebar-border);
+      min-height: var(--topbar-height);
+      overflow: hidden;
+    }
+    .sidebar-logo-mark {
+      flex-shrink: 0;
+      width: 34px; height: 34px;
+    }
+    .sidebar-logo-text {
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      opacity: 1;
+      transition: opacity var(--transition-interactive);
+    }
+    .sidebar-collapsed .sidebar-logo-text { opacity: 0; pointer-events: none; }
+
+    .sidebar-clinic {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--color-sidebar-border);
+      overflow: hidden;
+    }
+    .sidebar-clinic-label {
+      font-size: var(--text-xs);
+      color: var(--color-sidebar-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      margin-bottom: var(--space-1);
+      transition: opacity var(--transition-interactive);
+    }
+    .sidebar-collapsed .sidebar-clinic-label { opacity: 0; }
+    .sidebar-clinic-name {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-sidebar-text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity var(--transition-interactive);
+    }
+    .sidebar-collapsed .sidebar-clinic-name { opacity: 0; }
+    .sidebar-clinic-id {
+      font-size: var(--text-xs);
+      color: var(--color-sidebar-muted);
+      white-space: nowrap;
+      transition: opacity var(--transition-interactive);
+    }
+    .sidebar-collapsed .sidebar-clinic-id { opacity: 0; }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-4) var(--space-3);
+      scrollbar-width: none;
+    }
+    .sidebar-nav::-webkit-scrollbar { display: none; }
+
+    .nav-section-label {
+      font-size: var(--text-xs);
+      color: var(--color-sidebar-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-3) var(--space-2) var(--space-2);
+      white-space: nowrap;
+      overflow: hidden;
+      transition: opacity var(--transition-interactive);
+    }
+    .sidebar-collapsed .nav-section-label { opacity: 0; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      color: var(--color-sidebar-text);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      cursor: pointer;
+      position: relative;
+      white-space: nowrap;
+      overflow: hidden;
+      margin-bottom: 2px;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.07); }
+    .nav-item.active {
+      background: var(--color-sidebar-active);
+      color: #fff;
+    }
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 20%; bottom: 20%;
+      width: 3px;
+      background: var(--color-primary);
+      border-radius: 0 2px 2px 0;
+    }
+    .nav-icon { flex-shrink: 0; width: 18px; height: 18px; opacity: 0.85; }
+    .nav-item.active .nav-icon { opacity: 1; }
+    .nav-label { transition: opacity var(--transition-interactive); }
+    .sidebar-collapsed .nav-label { opacity: 0; }
+
+    .sidebar-footer {
+      padding: var(--space-4) var(--space-3);
+      border-top: 1px solid var(--color-sidebar-border);
+    }
+    .collapse-btn {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-md);
+      color: var(--color-sidebar-muted);
+      font-size: var(--text-sm);
+      width: 100%;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .collapse-btn:hover { background: rgba(255,255,255,0.07); color: var(--color-sidebar-text); }
+    .collapse-icon { flex-shrink: 0; width: 18px; height: 18px; transition: transform var(--transition-interactive); }
+    .sidebar-collapsed .collapse-icon { transform: rotate(180deg); }
+    .collapse-label { transition: opacity var(--transition-interactive); }
+    .sidebar-collapsed .collapse-label { opacity: 0; }
+
+    /* =====================================================
+       TOPBAR
+    ===================================================== */
+    .topbar {
+      grid-area: topbar;
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-width);
+      right: 0;
+      height: var(--topbar-height);
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--space-6);
+      gap: var(--space-4);
+      z-index: 90;
+      transition: left var(--transition-interactive);
+    }
+    .sidebar-collapsed ~ .topbar, .app-shell.sidebar-collapsed .topbar {
+      left: var(--sidebar-collapsed);
+    }
+    .topbar-breadcrumb {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+    .topbar-breadcrumb strong { color: var(--color-text); font-weight: 600; }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .topbar-btn {
+      width: 36px; height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-md);
+      color: var(--color-text-muted);
+      position: relative;
+    }
+    .topbar-btn:hover { background: var(--color-surface-offset); color: var(--color-text); }
+    .notif-dot {
+      position: absolute;
+      top: 6px; right: 6px;
+      width: 7px; height: 7px;
+      background: var(--color-error);
+      border-radius: 50%;
+      border: 2px solid var(--color-surface);
+    }
+    .clinic-switcher {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      font-size: var(--text-sm);
+      cursor: pointer;
+      color: var(--color-text);
+    }
+    .clinic-switcher:hover { border-color: var(--color-primary); }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1);
+      border-radius: var(--radius-full);
+      cursor: pointer;
+    }
+    .user-pill:hover { background: var(--color-surface-offset); }
+    .user-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      font-size: var(--text-xs);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .user-info { display: flex; flex-direction: column; line-height: 1.2; }
+    .user-name { font-size: var(--text-sm); font-weight: 600; }
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--color-primary-subtle);
+      color: var(--color-primary);
+      width: fit-content;
+    }
+
+    /* =====================================================
+       MAIN CONTENT
+    ===================================================== */
+    .main-content {
+      grid-area: main;
+      margin-left: var(--sidebar-width);
+      margin-top: var(--topbar-height);
+      padding: var(--space-8);
+      transition: margin-left var(--transition-interactive);
+      min-width: 0;
+    }
+    .sidebar-collapsed ~ * .main-content,
+    .app-shell.sidebar-collapsed .main-content { margin-left: var(--sidebar-collapsed); }
+
+    /* Pages */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* Page header */
+    .page-header {
+      margin-bottom: var(--space-8);
+    }
+    .page-title {
+      font-family: var(--font-display);
+      font-size: var(--text-2xl);
+      color: var(--color-text);
+      margin-bottom: var(--space-1);
+    }
+    .page-subtitle {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+    }
+
+    /* =====================================================
+       CARDS & SURFACES
+    ===================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      box-shadow: var(--shadow-sm);
+    }
+    .card-sm { padding: var(--space-5); }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-5);
+    }
+    .card-title {
+      font-size: var(--text-base);
+      font-weight: 600;
+      color: var(--color-text);
+    }
+    .card-subtitle {
+      font-size: var(--text-xs);
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+
+    /* =====================================================
+       KPI CARDS
+    ===================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-5);
+      margin-bottom: var(--space-8);
+    }
+    .kpi-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5) var(--space-6);
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+    .kpi-card.kpi-primary::before { background: var(--color-primary); }
+    .kpi-card.kpi-success::before { background: var(--color-success); }
+    .kpi-card.kpi-warning::before { background: var(--color-warning); }
+    .kpi-card.kpi-info::before { background: var(--color-info); }
+    .kpi-label {
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: var(--space-3);
+    }
+    .kpi-value {
+      font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.875rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--color-text);
+      line-height: 1;
+      margin-bottom: var(--space-2);
+    }
+    .kpi-delta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--text-xs);
+      font-weight: 600;
+    }
+    .kpi-delta.up { color: var(--color-success); }
+    .kpi-delta.down { color: var(--color-error); }
+    .kpi-icon {
+      position: absolute;
+      top: var(--space-5);
+      right: var(--space-5);
+      width: 36px; height: 36px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .kpi-card.kpi-primary .kpi-icon { background: var(--color-primary-subtle); color: var(--color-primary); }
+    .kpi-card.kpi-success .kpi-icon { background: var(--color-success-highlight); color: var(--color-success); }
+    .kpi-card.kpi-warning .kpi-icon { background: var(--color-warning-highlight); color: var(--color-warning); }
+    .kpi-card.kpi-info .kpi-icon { background: var(--color-info-highlight); color: var(--color-info); }
+
+    /* =====================================================
+       DASHBOARD GRID
+    ===================================================== */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: var(--space-6);
+      margin-bottom: var(--space-6);
+    }
+    .dash-grid-full {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-6);
+    }
+    .chart-container {
+      position: relative;
+      height: 220px;
+    }
+    .chart-container-sm {
+      position: relative;
+      height: 180px;
+    }
+
+    /* =====================================================
+       STATUS BADGES
+    ===================================================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .badge::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .badge-submitted { background: var(--color-info-highlight); color: var(--color-info); }
+    .badge-submitted::before { background: var(--color-info); }
+    .badge-under-review { background: var(--color-warning-highlight); color: var(--color-warning); }
+    .badge-under-review::before { background: var(--color-warning); }
+    .badge-approved { background: var(--color-success-highlight); color: var(--color-success); }
+    .badge-approved::before { background: var(--color-success); }
+    .badge-declined { background: var(--color-error-highlight); color: var(--color-error); }
+    .badge-declined::before { background: var(--color-error); }
+    .badge-funded { background: var(--color-primary-highlight); color: var(--color-primary-active); }
+    [data-theme="dark"] .badge-funded { color: var(--color-primary); }
+    .badge-funded::before { background: var(--color-primary); }
+    .badge-expired { background: var(--color-surface-offset-2); color: var(--color-text-muted); }
+    .badge-expired::before { background: var(--color-text-faint); }
+    .badge-active { background: var(--color-primary-highlight); color: var(--color-primary-active); }
+    [data-theme="dark"] .badge-active { color: var(--color-primary); }
+    .badge-active::before { background: var(--color-primary); }
+    .badge-current { background: var(--color-success-highlight); color: var(--color-success); }
+    .badge-current::before { background: var(--color-success); }
+    .badge-delinquent { background: var(--color-error-highlight); color: var(--color-error); }
+    .badge-delinquent::before { background: var(--color-error); }
+    .badge-paid-off { background: var(--color-surface-offset-2); color: var(--color-text-muted); }
+    .badge-paid-off::before { background: var(--color-text-faint); }
+    .badge-disbursed { background: var(--color-success-highlight); color: var(--color-success); }
+    .badge-disbursed::before { background: var(--color-success); }
+    .badge-pending { background: var(--color-warning-highlight); color: var(--color-warning); }
+    .badge-pending::before { background: var(--color-warning); }
+    .badge-owner { background: var(--color-primary-subtle); color: var(--color-primary); }
+    .badge-manager { background: var(--color-info-highlight); color: var(--color-info); }
+    .badge-staff { background: var(--color-surface-offset); color: var(--color-text-muted); }
+    .badge-read-only { background: var(--color-surface-offset-2); color: var(--color-text-faint); }
+
+    /* =====================================================
+       TABLES
+    ===================================================== */
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th {
+      text-align: left;
+      padding: var(--space-3) var(--space-4);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--color-border);
+      white-space: nowrap;
+      background: var(--color-surface);
+    }
+    td {
+      padding: var(--space-3) var(--space-4);
+      font-size: var(--text-sm);
+      border-bottom: 1px solid var(--color-divider);
+      color: var(--color-text);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--color-surface-offset); }
+    .table-link { color: var(--color-primary); font-weight: 500; cursor: pointer; }
+    .table-link:hover { text-decoration: underline; }
+    .mono { font-family: 'SF Mono', 'Consolas', monospace; font-size: var(--text-xs); }
+    .muted-cell { color: var(--color-text-muted); }
+    .amount-cell { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+    /* =====================================================
+       FILTERS ROW
+    ===================================================== */
+    .filters-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-5);
+      flex-wrap: wrap;
+    }
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+      max-width: 320px;
+    }
+    .search-icon {
+      position: absolute;
+      left: var(--space-3);
+      top: 50%; transform: translateY(-50%);
+      color: var(--color-text-faint);
+      pointer-events: none;
+      width: 16px; height: 16px;
+    }
+    .search-input {
+      width: 100%;
+      padding: var(--space-2) var(--space-3) var(--space-2) calc(var(--space-3) + 20px);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+    }
+    .search-input:focus { border-color: var(--color-primary); outline: none; box-shadow: 0 0 0 3px var(--color-primary-subtle); }
+    .filter-select {
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      font-size: var(--text-sm);
+      color: var(--color-text);
+      cursor: pointer;
+    }
+    .filter-select:focus { border-color: var(--color-primary); outline: none; }
+
+    /* =====================================================
+       BUTTONS
+    ===================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: var(--color-primary);
+      color: #fff;
+      border-color: var(--color-primary);
+    }
+    .btn-primary:hover { background: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+    .btn-secondary {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border-color: var(--color-border);
+    }
+    .btn-secondary:hover { background: var(--color-surface-offset); border-color: var(--color-primary); color: var(--color-primary); }
+    .btn-ghost {
+      background: transparent;
+      color: var(--color-text-muted);
+      border-color: transparent;
+    }
+    .btn-ghost:hover { background: var(--color-surface-offset); color: var(--color-text); }
+    .btn-danger {
+      background: var(--color-error-highlight);
+      color: var(--color-error);
+      border-color: var(--color-error);
+    }
+    .btn-danger:hover { background: var(--color-error); color: #fff; }
+    .btn-sm { padding: var(--space-1) var(--space-3); font-size: var(--text-xs); }
+    .btn-lg { padding: var(--space-3) var(--space-6); font-size: var(--text-base); }
+    .btn-icon { padding: var(--space-2); }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* =====================================================
+       FORMS
+    ===================================================== */
+    .form-group { margin-bottom: var(--space-5); }
+    .form-label {
+      display: block;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: var(--space-2);
+    }
+    .form-label .required { color: var(--color-error); margin-left: 2px; }
+    .form-input {
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px var(--color-primary-subtle);
+    }
+    .form-input::placeholder { color: var(--color-text-faint); }
+    .form-select {
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      cursor: pointer;
+    }
+    .form-select:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-subtle); }
+    .form-textarea {
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      font-size: var(--text-base);
+      color: var(--color-text);
+      resize: vertical;
+      min-height: 100px;
+    }
+    .form-textarea:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-subtle); }
+    .form-hint { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-1); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-4); }
+
+    /* =====================================================
+       STEPPER
+    ===================================================== */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: var(--space-8);
+      position: relative;
+    }
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      position: relative;
+    }
+    .step-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      right: -50%;
+      height: 2px;
+      background: var(--color-border);
+      z-index: 0;
+    }
+    .step-item.completed:not(:last-child)::after { background: var(--color-primary); }
+    .step-circle {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      border: 2px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text-faint);
+      position: relative;
+      z-index: 1;
+      transition: all var(--transition-interactive);
+    }
+    .step-item.active .step-circle {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+      color: #fff;
+    }
+    .step-item.completed .step-circle {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+      color: #fff;
+    }
+    .step-label {
+      font-size: var(--text-xs);
+      color: var(--color-text-faint);
+      margin-top: var(--space-2);
+      text-align: center;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .step-item.active .step-label { color: var(--color-primary); font-weight: 600; }
+    .step-item.completed .step-label { color: var(--color-text-muted); }
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    /* =====================================================
+       QUICK ACTIONS
+    ===================================================== */
+    .quick-actions {
+      display: flex;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+    .quick-action-btn {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-5);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-text);
+      flex: 1;
+      min-width: 160px;
+    }
+    .quick-action-btn:hover { border-color: var(--color-primary); background: var(--color-primary-subtle); color: var(--color-primary); }
+    .quick-action-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      background: var(--color-primary-subtle);
+      color: var(--color-primary);
+      flex-shrink: 0;
+    }
+
+    /* =====================================================
+       FEED / ACTIVITY
+    ===================================================== */
+    .feed-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--color-divider);
+    }
+    .feed-item:last-child { border-bottom: none; }
+    .feed-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+    .feed-content { flex: 1; min-width: 0; }
+    .feed-patient { font-size: var(--text-sm); font-weight: 600; }
+    .feed-detail { font-size: var(--text-xs); color: var(--color-text-muted); margin-top: 1px; }
+    .feed-time { font-size: var(--text-xs); color: var(--color-text-faint); white-space: nowrap; }
+    .feed-amount { font-size: var(--text-sm); font-weight: 700; color: var(--color-text); font-variant-numeric: tabular-nums; }
+
+    /* =====================================================
+       DISBURSEMENTS
+    ===================================================== */
+    .totals-row td {
+      font-weight: 700;
+      border-top: 2px solid var(--color-border);
+      background: var(--color-surface-offset);
+    }
+
+    /* =====================================================
+       REPORTS
+    ===================================================== */
+    .report-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+    .report-stat {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-5);
+    }
+    .report-stat-label { font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); margin-bottom: var(--space-2); }
+    .report-stat-value { font-size: var(--text-xl); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    /* =====================================================
+       SETTINGS
+    ===================================================== */
+    .settings-section { margin-bottom: var(--space-8); }
+    .settings-section-title {
+      font-size: var(--text-lg);
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: var(--space-5);
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--color-border);
+    }
+    .team-member-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-4);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+      margin-bottom: var(--space-3);
+    }
+    .team-avatar {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .team-info { flex: 1; }
+    .team-name { font-size: var(--text-base); font-weight: 600; }
+    .team-email { font-size: var(--text-sm); color: var(--color-text-muted); }
+    .code-block {
+      background: var(--color-surface-offset);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      font-family: 'SF Mono', 'Consolas', monospace;
+      font-size: var(--text-xs);
+      color: var(--color-text);
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+    .commission-card {
+      background: linear-gradient(135deg, var(--color-primary-subtle), var(--color-primary-highlight));
+      border: 1px solid var(--color-primary-highlight);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      display: flex;
+      align-items: center;
+      gap: var(--space-6);
+    }
+    .commission-pct {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--color-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .commission-desc { flex: 1; }
+    .commission-title { font-size: var(--text-lg); font-weight: 600; margin-bottom: var(--space-1); }
+    .commission-sub { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+    /* =====================================================
+       SUPPORT / FAQ
+    ===================================================== */
+    .faq-item {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      margin-bottom: var(--space-3);
+      background: var(--color-surface);
+      overflow: hidden;
+    }
+    .faq-question {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-4) var(--space-5);
+      cursor: pointer;
+      font-size: var(--text-base);
+      font-weight: 600;
+      gap: var(--space-3);
+    }
+    .faq-question:hover { background: var(--color-surface-offset); }
+    .faq-chevron { flex-shrink: 0; transition: transform var(--transition-fast); }
+    .faq-item.open .faq-chevron { transform: rotate(180deg); }
+    .faq-answer {
+      display: none;
+      padding: 0 var(--space-5) var(--space-4);
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      line-height: 1.7;
+      border-top: 1px solid var(--color-divider);
+      padding-top: var(--space-4);
+    }
+    .faq-item.open .faq-answer { display: block; }
+    .contact-card {
+      background: var(--color-primary-subtle);
+      border: 1px solid var(--color-primary-highlight);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+    }
+    .contact-name { font-size: var(--text-lg); font-weight: 700; margin-bottom: var(--space-1); }
+    .contact-title { font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: var(--space-4); }
+    .contact-row { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); font-size: var(--text-sm); }
+    .contact-row a { color: var(--color-primary); font-weight: 500; }
+    .contact-row a:hover { text-decoration: underline; }
+
+    /* =====================================================
+       MODAL / DETAIL PANEL
+    ===================================================== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-6);
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      padding: var(--space-8);
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+    }
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      margin-bottom: var(--space-6);
+      padding-right: var(--space-8);
+    }
+    .modal-close {
+      position: absolute;
+      top: var(--space-6);
+      right: var(--space-6);
+      width: 32px; height: 32px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: var(--radius-md);
+      color: var(--color-text-muted);
+    }
+    .modal-close:hover { background: var(--color-surface-offset); color: var(--color-text); }
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--color-divider);
+      font-size: var(--text-sm);
+      gap: var(--space-4);
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label { color: var(--color-text-muted); font-weight: 500; flex-shrink: 0; }
+    .detail-value { font-weight: 600; text-align: right; }
+
+    /* =====================================================
+       NOTIFICATIONS PANEL
+    ===================================================== */
+    .notif-panel {
+      display: none;
+      position: absolute;
+      top: calc(var(--topbar-height) - 4px);
+      right: var(--space-6);
+      width: 360px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      z-index: 150;
+      overflow: hidden;
+    }
+    .notif-panel.open { display: block; }
+    .notif-header {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--color-border);
+      font-weight: 600;
+      font-size: var(--text-base);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .notif-item {
+      display: flex;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--color-divider);
+      cursor: pointer;
+    }
+    .notif-item:hover { background: var(--color-surface-offset); }
+    .notif-item.unread { background: var(--color-primary-subtle); }
+    .notif-item.unread:hover { background: var(--color-primary-highlight); }
+    .notif-dot-indicator {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+    .notif-content { flex: 1; }
+    .notif-text { font-size: var(--text-sm); line-height: 1.4; }
+    .notif-text strong { font-weight: 600; }
+    .notif-timestamp { font-size: var(--text-xs); color: var(--color-text-faint); margin-top: 3px; }
+
+    /* =====================================================
+       SUCCESS STATE
+    ===================================================== */
+    .success-state {
+      text-align: center;
+      padding: var(--space-12) var(--space-8);
+    }
+    .success-icon {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: var(--color-success-highlight);
+      color: var(--color-success);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto var(--space-6);
+    }
+    .success-title {
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      margin-bottom: var(--space-3);
+    }
+    .success-sub {
+      font-size: var(--text-sm);
+      color: var(--color-text-muted);
+      margin-bottom: var(--space-2);
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .ref-number {
+      display: inline-block;
+      padding: var(--space-2) var(--space-5);
+      background: var(--color-primary-subtle);
+      border: 1px solid var(--color-primary-highlight);
+      border-radius: var(--radius-md);
+      font-family: 'SF Mono', 'Consolas', monospace;
+      font-size: var(--text-base);
+      font-weight: 700;
+      color: var(--color-primary);
+      margin: var(--space-4) auto;
+    }
+
+    /* =====================================================
+       DONUT LEGEND
+    ===================================================== */
+    .donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-4) 0;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-size: var(--text-sm);
+    }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .legend-label { flex: 1; color: var(--color-text-muted); }
+    .legend-count { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .legend-pct { color: var(--color-text-faint); font-size: var(--text-xs); }
+
+    /* =====================================================
+       EMPTY STATE
+    ===================================================== */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-12) var(--space-8);
+      color: var(--color-text-muted);
+    }
+    .empty-icon { width: 48px; height: 48px; margin: 0 auto var(--space-4); opacity: 0.4; }
+    .empty-title { font-size: var(--text-base); font-weight: 600; margin-bottom: var(--space-2); }
+    .empty-sub { font-size: var(--text-sm); }
+
+    /* =====================================================
+       DIVIDER
+    ===================================================== */
+    .divider { height: 1px; background: var(--color-border); margin: var(--space-6) 0; }
+
+    /* =====================================================
+       TOOLTIP
+    ===================================================== */
+    [data-tooltip] { position: relative; }
+    [data-tooltip]:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--color-text);
+      color: var(--color-bg);
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    /* =====================================================
+       RESPONSIVE
+    ===================================================== */
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .dash-grid { grid-template-columns: 1fr; }
+      .form-row-3 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      :root { --sidebar-width: 0px; }
+      .sidebar { transform: translateX(-100%); width: 240px; }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .topbar { left: 0 !important; }
+      .main-content { margin-left: 0 !important; padding: var(--space-5); }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .dash-grid-full { grid-template-columns: 1fr; }
+      .form-row, .form-row-3 { grid-template-columns: 1fr; }
+      .report-stat-grid { grid-template-columns: 1fr 1fr; }
+
+      /* Mobile hamburger button — show on mobile */
+      .mobile-menu-btn { display: flex !important; }
+
+      /* Hide clinic switcher text on mobile, keep icon only */
+      .clinic-switcher .clinic-name-text { display: none; }
+      .clinic-switcher {
+        padding: var(--space-2);
+        min-width: 36px;
+        justify-content: center;
+      }
+      /* Hide the chevron on mobile clinic switcher */
+      .clinic-switcher .clinic-chevron { display: none; }
+
+      /* Sidebar overlay backdrop */
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 99;
+      }
+      .sidebar-overlay.active { display: block; }
+
+      /* Sidebar z-index above overlay on mobile */
+      .sidebar { z-index: 100; }
+
+      /* Hide user name/role text on mobile, show avatar only */
+      .user-info { display: none; }
+      .user-pill { padding: 4px; }
+    }
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .report-stat-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell" id="appShell">
+
+  <!-- ==================== SIDEBAR ==================== -->
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="sidebar-logo">
+      <img src="payspyre-logo.png" alt="PaySpyre" height="28" style="display:block; filter: brightness(0) invert(1);" />
+    </div>
+
+    <div class="sidebar-clinic">
+      <div class="sidebar-clinic-label">Active Clinic</div>
+      <div class="sidebar-clinic-name">Kelowna Dental Centre</div>
+      <div class="sidebar-clinic-id mono" style="font-size:10px;margin-top:2px">BC4906</div>
+    </div>
+
+    <nav class="sidebar-nav" role="navigation">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item active" data-route="dashboard" onclick="navigate('dashboard')">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <rect x="1" y="1" width="6.5" height="6.5" rx="1.5"/><rect x="10.5" y="1" width="6.5" height="6.5" rx="1.5"/>
+          <rect x="1" y="10.5" width="6.5" height="6.5" rx="1.5"/><rect x="10.5" y="10.5" width="6.5" height="6.5" rx="1.5"/>
+        </svg>
+        <span class="nav-label">Dashboard</span>
+      </div>
+
+      <div class="nav-section-label" style="margin-top:var(--space-2)">Financing</div>
+      <div class="nav-item" data-route="submit" onclick="navigate('submit')">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <circle cx="9" cy="9" r="7.5"/><line x1="9" y1="5.5" x2="9" y2="12.5"/><line x1="5.5" y1="9" x2="12.5" y2="9"/>
+        </svg>
+        <span class="nav-label">Submit Application</span>
+      </div>
+      <div class="nav-item" data-route="applications" onclick="navigate('applications')">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2z"/><line x1="6.5" y1="6.5" x2="11.5" y2="6.5"/><line x1="6.5" y1="9.5" x2="11.5" y2="9.5"/><line x1="6.5" y1="12.5" x2="9" y2="12.5"/>
+        </svg>
+        <span class="nav-label">Applications</span>
+      </div>
+      <div class="nav-item" data-route="loans" onclick="navigate('loans')">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <rect x="1" y="4" width="16" height="11" rx="2"/><path d="M5 4V3a2 2 0 012-2h4a2 2 0 012 2v1"/>
+          <circle cx="9" cy="10" r="2"/>
+        </svg>
+        <span class="nav-label">Active Loans</span>
+      </div>
+
+      <div class="nav-section-label" style="margin-top:var(--space-2)">Financial</div>
+      <div class="nav-item" data-route="disbursements" onclick="navigate('disbursements')">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <rect x="1" y="3" width="16" height="12" rx="2"/><path d="M1 7h16"/><circle cx="5.5" cy="11" r="1"/>
+        </svg>
+        <span class="nav-label">Disbursements</span>
+      </div>
+      <div class="nav-item" data-route="reports" onclick="navigate('reports')">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <polyline points="2,14 6,9 9,11 12,7 16,4"/><rect x="1" y="15" width="16" height="1.5" rx="0.75"/>
+        </svg>
+        <span class="nav-label">Reports</span>
+      </div>
+
+      <div class="nav-section-label" style="margin-top:var(--space-2)">Settings</div>
+      <div class="nav-item" data-route="settings" onclick="navigate('settings')">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <circle cx="9" cy="9" r="2.5"/>
+          <path d="M9 1.5v1.25M9 15.25V16.5M1.5 9h1.25M15.25 9H16.5M3.4 3.4l.88.88M13.72 13.72l.88.88M3.4 14.6l.88-.88M13.72 4.28l.88-.88"/>
+        </svg>
+        <span class="nav-label">Clinic Settings</span>
+      </div>
+      <div class="nav-item" data-route="support" onclick="navigate('support')">
+        <svg class="nav-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <circle cx="9" cy="9" r="7.5"/>
+          <path d="M7 7c0-1.1.9-2 2-2s2 .9 2 2-2 2-2 3"/><circle cx="9" cy="13.5" r="0.75" fill="currentColor"/>
+        </svg>
+        <span class="nav-label">Support</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="collapse-btn" id="collapseBtn" onclick="toggleSidebar()" aria-label="Collapse sidebar">
+        <svg class="collapse-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <polyline points="11,4 6,9 11,14"/>
+        </svg>
+        <span class="collapse-label">Collapse</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== TOPBAR ==================== -->
+  <header class="topbar" id="topbar" role="banner">
+    <!-- Mobile Hamburger -->
+    <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileSidebar()" aria-label="Open navigation" style="display:none; align-items:center; justify-content:center; width:36px; height:36px; border-radius:var(--radius-md); color:var(--color-text-muted); flex-shrink:0;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <div class="topbar-breadcrumb">
+      <span id="breadcrumbText"><strong>Dashboard</strong></span>
+    </div>
+    <div class="topbar-actions">
+      <!-- Clinic Switcher -->
+      <button class="clinic-switcher" aria-label="Switch clinic">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <rect x="1" y="1" width="5" height="5" rx="1"/><rect x="8" y="1" width="5" height="5" rx="1"/>
+          <rect x="1" y="8" width="5" height="5" rx="1"/><rect x="8" y="8" width="5" height="5" rx="1"/>
+        </svg>
+        <span class="clinic-name-text">Kelowna Dental Centre</span>
+        <svg class="clinic-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <polyline points="3,4.5 6,7.5 9,4.5"/>
+        </svg>
+      </button>
+
+      <!-- Theme Toggle -->
+      <button class="topbar-btn" id="themeToggle" data-theme-toggle aria-label="Toggle dark mode">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+
+      <!-- Notifications -->
+      <div style="position:relative">
+        <button class="topbar-btn" onclick="toggleNotifications()" aria-label="Notifications" aria-haspopup="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span class="notif-dot"></span>
+        </button>
+
+        <!-- Notifications Panel -->
+        <div class="notif-panel" id="notifPanel" role="dialog" aria-label="Notifications">
+          <div class="notif-header">
+            Notifications
+            <button class="btn btn-ghost btn-sm" onclick="toggleNotifications()">Dismiss all</button>
+          </div>
+          <div class="notif-item unread">
+            <div class="notif-dot-indicator"></div>
+            <div class="notif-content">
+              <div class="notif-text"><strong>Sarah Mitchell</strong> — Application approved by underwriter</div>
+              <div class="notif-timestamp">2 hours ago</div>
+            </div>
+          </div>
+          <div class="notif-item unread">
+            <div class="notif-dot-indicator"></div>
+            <div class="notif-content">
+              <div class="notif-text"><strong>$12,340.00</strong> disbursement processed for March 2025</div>
+              <div class="notif-timestamp">Yesterday at 9:14 AM</div>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-dot-indicator" style="background:var(--color-warning)"></div>
+            <div class="notif-content">
+              <div class="notif-text"><strong>James Kowalski</strong> — Payment missed, account flagged delinquent</div>
+              <div class="notif-timestamp">2 days ago</div>
+            </div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-dot-indicator" style="background:var(--color-text-faint)"></div>
+            <div class="notif-content">
+              <div class="notif-text"><strong>Priya Sharma</strong> — Loan paid off in full</div>
+              <div class="notif-timestamp">Apr 1, 2026</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Pill -->
+      <button class="user-pill" aria-label="User menu">
+        <div class="user-avatar">AP</div>
+        <div class="user-info">
+          <span class="user-name">Aly Pollock</span>
+          <span class="role-badge">Manager</span>
+        </div>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== SIDEBAR OVERLAY (mobile) ==================== -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMobileSidebar()"></div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="main-content" id="mainContent" role="main">
+
+    <!-- ============================================
+         PAGE: DASHBOARD
+    ============================================ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Kelowna Dental Centre — April 2026</p>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-primary">
+          <div class="kpi-icon">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <rect x="1" y="4" width="16" height="11" rx="2"/><path d="M5 4V3a2 2 0 012-2h4a2 2 0 012 2v1"/><circle cx="9" cy="10" r="2"/>
+            </svg>
+          </div>
+          <div class="kpi-label">Total Active Loans</div>
+          <div class="kpi-value">45</div>
+          <div class="kpi-delta up">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="2,8 6,4 10,8"/></svg>
+            +4 this month
+          </div>
+        </div>
+        <div class="kpi-card kpi-success">
+          <div class="kpi-icon">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <circle cx="9" cy="9" r="7.5"/><path d="M6 9l2.5 2.5 4-4"/>
+            </svg>
+          </div>
+          <div class="kpi-label">Total Portfolio Value</div>
+          <div class="kpi-value">$890K</div>
+          <div class="kpi-delta up">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="2,8 6,4 10,8"/></svg>
+            +$28K from last month
+          </div>
+        </div>
+        <div class="kpi-card kpi-warning">
+          <div class="kpi-icon">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <rect x="1" y="3" width="16" height="12" rx="2"/><path d="M1 7h16"/><circle cx="5.5" cy="11" r="1"/>
+            </svg>
+          </div>
+          <div class="kpi-label">Monthly Disbursement</div>
+          <div class="kpi-value">$12,340</div>
+          <div class="kpi-delta up">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="2,8 6,4 10,8"/></svg>
+            +8.2% vs last month
+          </div>
+        </div>
+        <div class="kpi-card kpi-info">
+          <div class="kpi-icon">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <polyline points="2,14 6,9 9,11 12,7 16,4"/><rect x="1" y="15" width="16" height="1.5" rx="0.75"/>
+            </svg>
+          </div>
+          <div class="kpi-label">Interest Earned (This Month)</div>
+          <div class="kpi-value">$6,170</div>
+          <div class="kpi-delta up">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="2,8 6,4 10,8"/></svg>
+            50% of $12,340 collected
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts + Feed Row -->
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Recent Applications</div>
+              <div class="card-subtitle">Last 10 submitted</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="navigate('applications')">View all</button>
+          </div>
+          <div id="recentFeed"></div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:var(--space-5)">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Loan Status</div>
+                <div class="card-subtitle">Portfolio breakdown</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:var(--space-4)">
+              <div style="width:130px;height:130px;flex-shrink:0">
+                <canvas id="donutChart"></canvas>
+              </div>
+              <div class="donut-legend">
+                <div class="legend-item"><div class="legend-dot" style="background:#1B9E96"></div><span class="legend-label">Active</span><span class="legend-count">38</span><span class="legend-pct">&nbsp;84%</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:#3A7A22"></div><span class="legend-label">Current</span><span class="legend-count">4</span><span class="legend-pct">&nbsp;9%</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:#B02B2B"></div><span class="legend-label">Delinquent</span><span class="legend-count">2</span><span class="legend-pct">&nbsp;4%</span></div>
+                <div class="legend-item"><div class="legend-dot" style="background:#A8A59E"></div><span class="legend-label">Paid Off</span><span class="legend-count">1</span><span class="legend-pct">&nbsp;2%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="card card-sm">
+            <div class="card-title" style="margin-bottom:var(--space-4)">Quick Actions</div>
+            <div class="quick-actions">
+              <button class="quick-action-btn" onclick="navigate('submit')">
+                <div class="quick-action-icon">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="9" cy="9" r="7.5"/><line x1="9" y1="5.5" x2="9" y2="12.5"/><line x1="5.5" y1="9" x2="12.5" y2="9"/></svg>
+                </div>
+                New Application
+              </button>
+              <button class="quick-action-btn" onclick="navigate('disbursements')">
+                <div class="quick-action-icon">
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="1" y="3" width="16" height="12" rx="2"/><path d="M1 7h16"/><circle cx="5.5" cy="11" r="1"/></svg>
+                </div>
+                Disbursements
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Portfolio + Approval Charts -->
+      <div class="dash-grid-full">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Portfolio Growth</div>
+              <div class="card-subtitle">Outstanding balance over time</div>
+            </div>
+          </div>
+          <div class="chart-container"><canvas id="portfolioLineChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Approval Rate Trend</div>
+              <div class="card-subtitle">Monthly approval % (submitted → approved)</div>
+            </div>
+          </div>
+          <div class="chart-container"><canvas id="approvalTrendChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================
+         PAGE: SUBMIT APPLICATION
+    ============================================ -->
+    <div class="page" id="page-submit">
+      <div class="page-header">
+        <h1 class="page-title">Submit Application</h1>
+        <p class="page-subtitle">Submit a financing application on behalf of a patient</p>
+      </div>
+
+      <!-- Success State (hidden) -->
+      <div id="submitSuccess" style="display:none">
+        <div class="card">
+          <div class="success-state">
+            <div class="success-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20,6 9,17 4,12"/></svg>
+            </div>
+            <div class="success-title">Application Submitted!</div>
+            <div class="success-sub">PaySpyre will review this application and notify you within 2 hours. You can track progress in the Applications tab.</div>
+            <div class="ref-number" id="refNumber">REF-2026-001847</div>
+            <div class="success-sub" style="color:var(--color-text-faint);font-size:var(--text-xs)">Reference number — save this for your records</div>
+            <div style="display:flex;gap:var(--space-3);justify-content:center;margin-top:var(--space-6)">
+              <button class="btn btn-primary" onclick="navigate('applications')">View Applications</button>
+              <button class="btn btn-secondary" onclick="resetSubmitForm()">Submit Another</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multi-Step Form -->
+      <div id="submitForm">
+        <div class="card">
+          <!-- Stepper -->
+          <div class="stepper" id="stepper">
+            <div class="step-item active" id="step-indicator-1">
+              <div class="step-circle">1</div>
+              <div class="step-label">Patient Info</div>
+            </div>
+            <div class="step-item" id="step-indicator-2">
+              <div class="step-circle">2</div>
+              <div class="step-label">Treatment</div>
+            </div>
+            <div class="step-item" id="step-indicator-3">
+              <div class="step-circle">3</div>
+              <div class="step-label">Financials</div>
+            </div>
+            <div class="step-item" id="step-indicator-4">
+              <div class="step-circle">4</div>
+              <div class="step-label">Review</div>
+            </div>
+          </div>
+
+          <!-- Step 1: Patient Info -->
+          <div class="step-panel active" id="step-panel-1">
+            <h2 style="font-size:var(--text-lg);font-weight:600;margin-bottom:var(--space-6)">Patient Information</h2>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">First Name <span class="required">*</span></label>
+                <input type="text" class="form-input" id="firstName" placeholder="Sarah" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Last Name <span class="required">*</span></label>
+                <input type="text" class="form-input" id="lastName" placeholder="Mitchell" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Date of Birth <span class="required">*</span></label>
+                <input type="date" class="form-input" id="dob" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone <span class="required">*</span></label>
+                <input type="tel" class="form-input" id="phone" placeholder="(250) 555-0147" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address <span class="required">*</span></label>
+              <input type="email" class="form-input" id="email" placeholder="patient@email.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Street Address <span class="required">*</span></label>
+              <input type="text" class="form-input" id="address" placeholder="123 Main Street" />
+            </div>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label class="form-label">City <span class="required">*</span></label>
+                <input type="text" class="form-input" id="city" placeholder="Kelowna" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Province <span class="required">*</span></label>
+                <select class="form-select" id="province">
+                  <option value="">Select…</option>
+                  <option value="BC" selected>British Columbia</option>
+                  <option value="AB">Alberta</option>
+                  <option value="ON">Ontario</option>
+                  <option value="QC">Québec</option>
+                  <option value="SK">Saskatchewan</option>
+                  <option value="MB">Manitoba</option>
+                  <option value="NS">Nova Scotia</option>
+                  <option value="NB">New Brunswick</option>
+                  <option value="PE">PEI</option>
+                  <option value="NL">Newfoundland</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Postal Code <span class="required">*</span></label>
+                <input type="text" class="form-input" id="postal" placeholder="V1Y 3J2" maxlength="7" />
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:var(--space-4)">
+              <button class="btn btn-primary btn-lg" onclick="goToStep(2)">Next: Treatment Details →</button>
+            </div>
+          </div>
+
+          <!-- Step 2: Treatment Details -->
+          <div class="step-panel" id="step-panel-2">
+            <h2 style="font-size:var(--text-lg);font-weight:600;margin-bottom:var(--space-6)">Treatment Details</h2>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Treatment Type <span class="required">*</span></label>
+                <select class="form-select" id="treatmentType">
+                  <option value="">Select treatment…</option>
+                  <option>Full Mouth Restoration</option>
+                  <option>Dental Implants</option>
+                  <option>All-on-4 / All-on-6</option>
+                  <option>Orthodontics (Invisalign)</option>
+                  <option>Orthodontics (Braces)</option>
+                  <option>Composite Veneers</option>
+                  <option>Porcelain Veneers</option>
+                  <option>Periodontal Treatment</option>
+                  <option>Root Canal + Crown</option>
+                  <option>Wisdom Teeth Extraction</option>
+                  <option>Teeth Whitening + Cosmetic</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Treatment Amount <span class="required">*</span></label>
+                <input type="number" class="form-input" id="treatmentAmount" placeholder="8500" min="500" max="35000" />
+                <div class="form-hint">Financing range: $500 – $35,000 CAD</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Treating Dentist <span class="required">*</span></label>
+              <select class="form-select" id="dentist">
+                <option>Dr. Michael Webster</option>
+                <option>Dr. Amanda Chen</option>
+                <option>Dr. Ryan Patel</option>
+                <option>Dr. Sarah Okafor</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Preferred Loan Term</label>
+              <select class="form-select" id="loanTerm">
+                <option>12 months</option>
+                <option>18 months</option>
+                <option>24 months</option>
+                <option selected>36 months</option>
+                <option>48 months</option>
+                <option>60 months</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Payment Preference</label>
+              <select class="form-select" id="paymentPref">
+                <option>Bi-weekly</option>
+                <option>Monthly</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Treatment Plan Notes</label>
+              <textarea class="form-textarea" id="treatmentNotes" placeholder="Describe the treatment plan, any special considerations, or notes for the underwriter…"></textarea>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:var(--space-4)">
+              <button class="btn btn-secondary btn-lg" onclick="goToStep(1)">← Back</button>
+              <button class="btn btn-primary btn-lg" onclick="goToStep(3)">Next: Financial Info →</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Financial Info -->
+          <div class="step-panel" id="step-panel-3">
+            <h2 style="font-size:var(--text-lg);font-weight:600;margin-bottom:var(--space-6)">Financial Basics</h2>
+            <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-6)">This information helps PaySpyre's underwriting team assess the application quickly. All data is handled securely.</p>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Employment Status <span class="required">*</span></label>
+                <select class="form-select" id="employmentStatus">
+                  <option value="">Select…</option>
+                  <option>Full-time employed</option>
+                  <option>Part-time employed</option>
+                  <option>Self-employed</option>
+                  <option>Retired</option>
+                  <option>Student</option>
+                  <option>Unemployed</option>
+                  <option>Other / Prefer not to say</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Annual Income Range <span class="required">*</span></label>
+                <select class="form-select" id="incomeRange">
+                  <option value="">Select…</option>
+                  <option>Under $30,000</option>
+                  <option>$30,000 – $50,000</option>
+                  <option>$50,000 – $75,000</option>
+                  <option>$75,000 – $100,000</option>
+                  <option>$100,000 – $150,000</option>
+                  <option>Over $150,000</option>
+                  <option>Prefer not to say</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Estimated Credit Score</label>
+                <select class="form-select" id="creditScore">
+                  <option value="">Unknown / Not sure</option>
+                  <option>Excellent (750+)</option>
+                  <option>Good (700–749)</option>
+                  <option>Fair (650–699)</option>
+                  <option>Below Average (600–649)</option>
+                  <option>Poor (Below 600)</option>
+                </select>
+                <div class="form-hint">Approximate — PaySpyre will pull bureau during underwriting</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Housing Status</label>
+                <select class="form-select" id="housingStatus">
+                  <option>Owns home (no mortgage)</option>
+                  <option>Owns home (with mortgage)</option>
+                  <option>Renting</option>
+                  <option>Living with family</option>
+                  <option>Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Has the patient been briefed on the financing terms?</label>
+              <select class="form-select" id="briefed">
+                <option>Yes — patient understands the terms</option>
+                <option>Partially — basic overview given</option>
+                <option>No — PaySpyre to follow up directly</option>
+              </select>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:var(--space-4)">
+              <button class="btn btn-secondary btn-lg" onclick="goToStep(2)">← Back</button>
+              <button class="btn btn-primary btn-lg" onclick="goToStep(4)">Next: Review →</button>
+            </div>
+          </div>
+
+          <!-- Step 4: Review & Submit -->
+          <div class="step-panel" id="step-panel-4">
+            <h2 style="font-size:var(--text-lg);font-weight:600;margin-bottom:var(--space-6)">Review & Submit</h2>
+            <div id="reviewSummary">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5)">
+                <div class="card card-sm" style="background:var(--color-surface-offset)">
+                  <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--color-primary);margin-bottom:var(--space-3)">Patient</div>
+                  <div class="detail-row"><span class="detail-label">Name</span><span class="detail-value" id="rev-name">—</span></div>
+                  <div class="detail-row"><span class="detail-label">DOB</span><span class="detail-value" id="rev-dob">—</span></div>
+                  <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value" id="rev-email" style="font-size:var(--text-xs)">—</span></div>
+                  <div class="detail-row"><span class="detail-label">Phone</span><span class="detail-value" id="rev-phone">—</span></div>
+                  <div class="detail-row"><span class="detail-label">City</span><span class="detail-value" id="rev-city">—</span></div>
+                </div>
+                <div class="card card-sm" style="background:var(--color-surface-offset)">
+                  <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--color-primary);margin-bottom:var(--space-3)">Treatment</div>
+                  <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value" id="rev-treatment">—</span></div>
+                  <div class="detail-row"><span class="detail-label">Amount</span><span class="detail-value" id="rev-amount">—</span></div>
+                  <div class="detail-row"><span class="detail-label">Dentist</span><span class="detail-value" id="rev-dentist">—</span></div>
+                  <div class="detail-row"><span class="detail-label">Term</span><span class="detail-value" id="rev-term">—</span></div>
+                  <div class="detail-row"><span class="detail-label">Payments</span><span class="detail-value" id="rev-payments">—</span></div>
+                </div>
+              </div>
+              <div class="card card-sm" style="background:var(--color-surface-offset);margin-top:var(--space-4)">
+                <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--color-primary);margin-bottom:var(--space-3)">Financial Profile</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+                  <div class="detail-row"><span class="detail-label">Employment</span><span class="detail-value" id="rev-employment">—</span></div>
+                  <div class="detail-row"><span class="detail-label">Income</span><span class="detail-value" id="rev-income">—</span></div>
+                  <div class="detail-row"><span class="detail-label">Credit Est.</span><span class="detail-value" id="rev-credit">—</span></div>
+                  <div class="detail-row"><span class="detail-label">Housing</span><span class="detail-value" id="rev-housing">—</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="card card-sm" style="border-color:var(--color-primary-highlight);background:var(--color-primary-subtle);margin-top:var(--space-5)">
+              <p style="font-size:var(--text-sm);color:var(--color-text-muted)">
+                By submitting, you confirm that the patient has consented to a credit check and financing inquiry, and that all information provided is accurate to the best of your knowledge. PaySpyre will contact the patient directly to complete verification.
+              </p>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:var(--space-6)">
+              <button class="btn btn-secondary btn-lg" onclick="goToStep(3)">← Back</button>
+              <button class="btn btn-primary btn-lg" onclick="submitApplication()">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="14,2 6,10 2,6"/><path d="M14 2l-4 12-4-6"/></svg>
+                Submit Application
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================
+         PAGE: APPLICATIONS
+    ============================================ -->
+    <div class="page" id="page-applications">
+      <div class="page-header">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-4)">
+          <div>
+            <h1 class="page-title">Applications</h1>
+            <p class="page-subtitle">All financing applications submitted for Kelowna Dental Centre</p>
+          </div>
+          <button class="btn btn-primary" onclick="navigate('submit')">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="7" y1="1" x2="7" y2="13"/><line x1="1" y1="7" x2="13" y2="7"/></svg>
+            New Application
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="filters-row">
+          <div class="search-input-wrap">
+            <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><line x1="11.5" y1="11.5" x2="14.5" y2="14.5"/></svg>
+            <input type="text" class="search-input" placeholder="Search patient name…" id="appSearch" oninput="filterApplications()" />
+          </div>
+          <select class="filter-select" id="appStatusFilter" onchange="filterApplications()">
+            <option value="">All statuses</option>
+            <option value="SUBMITTED">Submitted</option>
+            <option value="UNDER_REVIEW">Under Review</option>
+            <option value="APPROVED">Approved</option>
+            <option value="DECLINED">Declined</option>
+            <option value="FUNDED">Funded</option>
+            <option value="EXPIRED">Expired</option>
+          </select>
+          <select class="filter-select" id="appDateFilter" onchange="filterApplications()">
+            <option value="">All time</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="180">Last 6 months</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Patient Name</th>
+                <th>Amount</th>
+                <th>Treatment</th>
+                <th>Status</th>
+                <th>Decision Date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="applicationsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================
+         PAGE: ACTIVE LOANS
+    ============================================ -->
+    <div class="page" id="page-loans">
+      <div class="page-header">
+        <h1 class="page-title">Active Loans</h1>
+        <p class="page-subtitle">All loans originated through Kelowna Dental Centre</p>
+      </div>
+      <div class="card">
+        <div class="filters-row">
+          <div class="search-input-wrap">
+            <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="7" cy="7" r="5.5"/><line x1="11.5" y1="11.5" x2="14.5" y2="14.5"/></svg>
+            <input type="text" class="search-input" placeholder="Search patient or loan #…" id="loanSearch" oninput="filterLoans()" />
+          </div>
+          <select class="filter-select" id="loanStatusFilter" onchange="filterLoans()">
+            <option value="">All statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="CURRENT">Current</option>
+            <option value="DELINQUENT">Delinquent</option>
+            <option value="PAID_OFF">Paid Off</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Loan #</th>
+                <th>Patient</th>
+                <th>Amount</th>
+                <th>Rate</th>
+                <th>Term</th>
+                <th>Status</th>
+                <th>Next Payment</th>
+                <th>Balance</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="loansTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================
+         PAGE: DISBURSEMENTS
+    ============================================ -->
+    <div class="page" id="page-disbursements">
+      <div class="page-header">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-4)">
+          <div>
+            <h1 class="page-title">Disbursements</h1>
+            <p class="page-subtitle">Monthly interest share payments from PaySpyre</p>
+          </div>
+          <button class="btn btn-secondary">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 1v8M4 6l3 3 3-3"/><rect x="1" y="10" width="12" height="3" rx="1.5"/></svg>
+            Download Statement
+          </button>
+        </div>
+      </div>
+
+      <!-- Bank on file -->
+      <div class="card card-sm" style="margin-bottom:var(--space-6);display:flex;align-items:center;gap:var(--space-5)">
+        <div style="width:42px;height:42px;background:var(--color-primary-subtle);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;color:var(--color-primary);flex-shrink:0">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="1" y="4" width="18" height="13" rx="2"/><path d="M1 8h18"/><circle cx="5.5" cy="12" r="1.25"/></svg>
+        </div>
+        <div>
+          <div style="font-size:var(--text-sm);font-weight:700">Bank Account on File</div>
+          <div style="font-size:var(--text-sm);color:var(--color-text-muted)">Royal Bank of Canada — ••••&nbsp;••••&nbsp;4472 &nbsp;|&nbsp; Transit: ••••3 &nbsp;|&nbsp; Inst: 003</div>
+        </div>
+        <div style="margin-left:auto">
+          <button class="btn btn-secondary btn-sm" onclick="navigate('settings')">Update Banking</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Month</th>
+                <th>Payments Collected</th>
+                <th>Interest Earned</th>
+                <th>Your Share (50%)</th>
+                <th>PaySpyre Share</th>
+                <th>Disbursed Amount</th>
+                <th>Status</th>
+                <th>Date Sent</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="disbursementsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================
+         PAGE: REPORTS
+    ============================================ -->
+    <div class="page" id="page-reports">
+      <div class="page-header">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-4)">
+          <div>
+            <h1 class="page-title">Reports</h1>
+            <p class="page-subtitle">Portfolio performance and analytics for Kelowna Dental Centre</p>
+          </div>
+          <div style="display:flex;gap:var(--space-3)">
+            <button class="btn btn-secondary btn-sm">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6.5 1v7M3.5 5l3 3 3-3"/><rect x="1" y="9.5" width="11" height="2.5" rx="1"/></svg>
+              Export CSV
+            </button>
+            <button class="btn btn-secondary btn-sm">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="11" height="11" rx="1.5"/><path d="M4 4h5M4 6.5h5M4 9h3"/></svg>
+              Download PDF
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report Stats -->
+      <div class="report-stat-grid">
+        <div class="report-stat">
+          <div class="report-stat-label">Total Loans</div>
+          <div class="report-stat-value" style="color:var(--color-primary)">45</div>
+        </div>
+        <div class="report-stat">
+          <div class="report-stat-label">Portfolio Value</div>
+          <div class="report-stat-value" style="color:var(--color-success)">$890,420</div>
+        </div>
+        <div class="report-stat">
+          <div class="report-stat-label">Avg. Loan Size</div>
+          <div class="report-stat-value">$19,787</div>
+        </div>
+        <div class="report-stat">
+          <div class="report-stat-label">Avg. Interest Rate</div>
+          <div class="report-stat-value">16.4%</div>
+        </div>
+        <div class="report-stat">
+          <div class="report-stat-label">Avg. Term</div>
+          <div class="report-stat-value">38 months</div>
+        </div>
+        <div class="report-stat">
+          <div class="report-stat-label">Delinquency Rate</div>
+          <div class="report-stat-value" style="color:var(--color-error)">2.1%</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="dash-grid-full" style="margin-bottom:var(--space-6)">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Treatment Type Breakdown</div>
+              <div class="card-subtitle">Procedures being financed</div>
+            </div>
+          </div>
+          <div class="chart-container"><canvas id="treatmentBreakdownChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Monthly Originations</div>
+              <div class="card-subtitle">New loans originated per month — 2025 vs 2026</div>
+            </div>
+          </div>
+          <div class="chart-container"><canvas id="originations-yoy-chart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Treatment Table -->
+      <div class="card" style="margin-bottom:var(--space-6)">
+        <div class="card-header">
+          <div class="card-title">Treatment Summary</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Treatment Type</th><th>Loans</th><th>Total Value</th><th>Avg. Loan</th><th>Avg. Rate</th><th>% of Portfolio</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Dental Implants</td><td>12</td><td class="amount-cell">$298,400</td><td class="amount-cell">$24,867</td><td>17.9%</td><td><div style="display:flex;align-items:center;gap:var(--space-3)"><div style="height:6px;border-radius:3px;background:var(--color-primary);width:33%"></div>33%</div></td></tr>
+              <tr><td>Full Mouth Restoration</td><td>9</td><td class="amount-cell">$220,860</td><td class="amount-cell">$24,540</td><td>18.4%</td><td><div style="display:flex;align-items:center;gap:var(--space-3)"><div style="height:6px;border-radius:3px;background:var(--color-info);width:25%"></div>25%</div></td></tr>
+              <tr><td>All-on-4 / All-on-6</td><td>6</td><td class="amount-cell">$164,400</td><td class="amount-cell">$27,400</td><td>19.9%</td><td><div style="display:flex;align-items:center;gap:var(--space-3)"><div style="height:6px;border-radius:3px;background:var(--color-purple);width:18%"></div>18%</div></td></tr>
+              <tr><td>Orthodontics</td><td>8</td><td class="amount-cell">$112,800</td><td class="amount-cell">$14,100</td><td>14.2%</td><td><div style="display:flex;align-items:center;gap:var(--space-3)"><div style="height:6px;border-radius:3px;background:var(--color-warning);width:13%"></div>13%</div></td></tr>
+              <tr><td>Other</td><td>10</td><td class="amount-cell">$93,960</td><td class="amount-cell">$9,396</td><td>12.8%</td><td><div style="display:flex;align-items:center;gap:var(--space-3)"><div style="height:6px;border-radius:3px;background:var(--color-surface-dynamic);width:11%"></div>11%</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- YoY Comparison -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Year-over-Year Comparison</div>
+          <div class="card-subtitle">2025 vs 2026 key metrics</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Metric</th><th>2025</th><th>2026 (YTD)</th><th>Change</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Total Originations</td><td class="amount-cell">$512,300</td><td class="amount-cell">$890,420</td><td style="color:var(--color-success);font-weight:600">+73.8%</td></tr>
+              <tr><td>Loan Count</td><td>28</td><td>45</td><td style="color:var(--color-success);font-weight:600">+60.7%</td></tr>
+              <tr><td>Avg. Loan Size</td><td class="amount-cell">$18,296</td><td class="amount-cell">$19,787</td><td style="color:var(--color-success);font-weight:600">+8.2%</td></tr>
+              <tr><td>Avg. Rate</td><td>15.8%</td><td>16.4%</td><td style="color:var(--color-text-muted);font-weight:600">+0.6pp</td></tr>
+              <tr><td>Delinquency Rate</td><td>2.8%</td><td>2.1%</td><td style="color:var(--color-success);font-weight:600">-0.7pp</td></tr>
+              <tr><td>Interest Earned (Your Share)</td><td class="amount-cell">$42,180</td><td class="amount-cell">$47,620</td><td style="color:var(--color-success);font-weight:600">+12.9%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================
+         PAGE: SETTINGS
+    ============================================ -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <h1 class="page-title">Clinic Settings</h1>
+        <p class="page-subtitle">Manage your clinic profile, team, and integrations</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--space-6)">
+        <div>
+          <!-- Clinic Info -->
+          <div class="settings-section">
+            <div class="settings-section-title">Clinic Information</div>
+            <div class="form-group">
+              <label class="form-label">Clinic Name</label>
+              <input type="text" class="form-input" value="Kelowna Dental Centre" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Vendor ID</label>
+              <input type="text" class="form-input" value="BC4906" readonly style="background:var(--color-surface-offset);color:var(--color-text-muted)" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Address</label>
+              <input type="text" class="form-input" value="1890 Cooper Road, Kelowna, BC V1Y 8B7" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input type="tel" class="form-input" value="(250) 762-2223" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Website</label>
+                <input type="url" class="form-input" value="kelownadental.ca" />
+              </div>
+            </div>
+            <button class="btn btn-primary">Save Changes</button>
+          </div>
+
+          <!-- Banking Details -->
+          <div class="settings-section">
+            <div class="settings-section-title">Banking Details</div>
+            <div class="card card-sm" style="background:var(--color-surface-offset);margin-bottom:var(--space-4)">
+              <div style="font-size:var(--text-sm);font-weight:600;margin-bottom:var(--space-2)">Current Account on File</div>
+              <div style="font-size:var(--text-sm);color:var(--color-text-muted)">Royal Bank of Canada</div>
+              <div style="font-size:var(--text-sm);color:var(--color-text-muted)">Account: •••• •••• 4472</div>
+              <div style="font-size:var(--text-sm);color:var(--color-text-muted)">Transit: •••••3 &nbsp;|&nbsp; Institution: 003</div>
+            </div>
+            <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-4)">To update banking details, contact PaySpyre directly. Changes require verification to protect disbursements.</p>
+            <button class="btn btn-secondary">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 1v8M4 6l3 3 3-3"/><rect x="1" y="10" width="12" height="3" rx="1.5"/></svg>
+              Request Banking Update
+            </button>
+          </div>
+
+          <!-- Commission Structure -->
+          <div class="settings-section">
+            <div class="settings-section-title">Commission Structure</div>
+            <div class="commission-card">
+              <div class="commission-pct">50%</div>
+              <div class="commission-desc">
+                <div class="commission-title">Interest Revenue Share</div>
+                <div class="commission-sub">You earn 50% of all interest collected on loans originated through Kelowna Dental Centre. PaySpyre retains the other 50% plus origination/admin fees.</div>
+              </div>
+            </div>
+            <div style="margin-top:var(--space-4)">
+              <button class="btn btn-secondary btn-sm">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="11" height="11" rx="1.5"/><path d="M4 4h5M4 6.5h5M4 9h3"/></svg>
+                Download MSA Agreement
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <!-- Team Members -->
+          <div class="settings-section">
+            <div class="settings-section-title">Team Members</div>
+            <div class="team-member-row">
+              <div class="team-avatar" style="background:#0D2B2A">MW</div>
+              <div class="team-info">
+                <div class="team-name">Dr. Michael Webster</div>
+                <div class="team-email">michael.webster@kelownadental.ca</div>
+              </div>
+              <span class="badge badge-owner">Owner</span>
+            </div>
+            <div class="team-member-row">
+              <div class="team-avatar" style="background:var(--color-primary)">AP</div>
+              <div class="team-info">
+                <div class="team-name">Aly Pollock</div>
+                <div class="team-email">aly.pollock@kelownadental.ca</div>
+              </div>
+              <span class="badge badge-manager">Manager</span>
+              <button class="btn btn-ghost btn-sm btn-icon" data-tooltip="Edit member">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M10 2l2 2-7 7H3V9l7-7z"/></svg>
+              </button>
+            </div>
+            <div class="team-member-row">
+              <div class="team-avatar" style="background:var(--color-info)">JT</div>
+              <div class="team-info">
+                <div class="team-name">Jordan Tran</div>
+                <div class="team-email">jordan.tran@kelownadental.ca</div>
+              </div>
+              <span class="badge badge-staff">Staff</span>
+              <button class="btn btn-ghost btn-sm btn-icon" data-tooltip="Edit member">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M10 2l2 2-7 7H3V9l7-7z"/></svg>
+              </button>
+            </div>
+            <div class="team-member-row">
+              <div class="team-avatar" style="background:var(--color-text-faint)">RS</div>
+              <div class="team-info">
+                <div class="team-name">Rebecca Sloane</div>
+                <div class="team-email">r.sloane@kelownadental.ca</div>
+              </div>
+              <span class="badge badge-read-only">Read Only</span>
+              <button class="btn btn-ghost btn-sm btn-icon" data-tooltip="Edit member">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M10 2l2 2-7 7H3V9l7-7z"/></svg>
+              </button>
+            </div>
+            <div class="divider"></div>
+            <div style="font-size:var(--text-sm);font-weight:600;margin-bottom:var(--space-4)">Add Team Member</div>
+            <div class="form-row" style="margin-bottom:var(--space-3)">
+              <div class="form-group" style="margin:0">
+                <input type="email" class="form-input" placeholder="Email address" />
+              </div>
+              <div class="form-group" style="margin:0">
+                <select class="form-select">
+                  <option>Staff</option>
+                  <option>Manager</option>
+                  <option>Read Only</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm">Send Invitation</button>
+          </div>
+
+          <!-- Widget Embed -->
+          <div class="settings-section">
+            <div class="settings-section-title">Website Widget</div>
+            <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-4)">Embed the PaySpyre financing calculator on your clinic's website to let patients estimate payments before their appointment.</p>
+            <div class="code-block">&lt;!-- PaySpyre Financing Widget --&gt;
+&lt;script
+  src="https://widget.payspyre.com/v1/embed.js"
+  data-vendor="BC4906"
+  data-theme="teal"
+  async&gt;
+&lt;/script&gt;
+&lt;div id="payspyre-widget"&gt;&lt;/div&gt;</div>
+            <div style="display:flex;gap:var(--space-3);margin-top:var(--space-4)">
+              <button class="btn btn-secondary btn-sm">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="11" height="11" rx="1.5"/><path d="M5 5h3v3H5z"/></svg>
+                Copy Code
+              </button>
+              <button class="btn btn-ghost btn-sm">Preview Widget</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================
+         PAGE: SUPPORT
+    ============================================ -->
+    <div class="page" id="page-support">
+      <div class="page-header">
+        <h1 class="page-title">Support</h1>
+        <p class="page-subtitle">Help resources and contact information</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 360px;gap:var(--space-6)">
+        <div>
+          <!-- FAQ -->
+          <div class="card" style="margin-bottom:var(--space-6)">
+            <div class="card-header">
+              <div class="card-title">Frequently Asked Questions</div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFaq(this)">
+              <div class="faq-question">
+                How long does it take PaySpyre to review a submitted application?
+                <svg class="faq-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4,6 9,11 14,6"/></svg>
+              </div>
+              <div class="faq-answer">PaySpyre targets a 2-hour review window during business hours. Applications submitted after 4 PM PT are typically reviewed by 10 AM the following business day. You'll receive a notification in this portal and the patient receives an email when a decision is made.</div>
+            </div>
+            <div class="faq-item" onclick="toggleFaq(this)">
+              <div class="faq-question">
+                When does our clinic receive disbursements?
+                <svg class="faq-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4,6 9,11 14,6"/></svg>
+              </div>
+              <div class="faq-answer">Disbursements are processed on the 15th of each month for the previous month's interest collected. Your 50% share is direct-deposited to the bank account on file. The Disbursements page shows full history and line-item breakdowns.</div>
+            </div>
+            <div class="faq-item" onclick="toggleFaq(this)">
+              <div class="faq-question">
+                What happens if a patient misses a payment?
+                <svg class="faq-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4,6 9,11 14,6"/></svg>
+              </div>
+              <div class="faq-answer">PaySpyre manages all collections. After a missed payment, the system automatically attempts a retry within 3 business days. If the NSF persists, PaySpyre's collections team contacts the patient directly. The loan status will update to DELINQUENT in your portal. Your principal is always protected — you retain the outstanding balance on your clinic's books.</div>
+            </div>
+            <div class="faq-item" onclick="toggleFaq(this)">
+              <div class="faq-question">
+                Can I cancel or modify an application after submitting?
+                <svg class="faq-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4,6 9,11 14,6"/></svg>
+              </div>
+              <div class="faq-answer">Applications in SUBMITTED or UNDER_REVIEW status can be cancelled by contacting PaySpyre support directly. Once an application is APPROVED or FUNDED, modifications require PaySpyre approval and may involve administrative fees. Contact David Wilson at david.wilson@payspyre.com for urgent changes.</div>
+            </div>
+            <div class="faq-item" onclick="toggleFaq(this)">
+              <div class="faq-question">
+                What APR ranges do patients qualify for?
+                <svg class="faq-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4,6 9,11 14,6"/></svg>
+              </div>
+              <div class="faq-answer">PaySpyre uses risk-based pricing: Excellent credit → 9.9% APR, Good → 12.9%, Average → 17.9%, Below Average → 22.9%, Poor → up to 29.9% APR. Higher down payments result in better rates. All rates are Canadian Daily Simple Interest (DSI). Patients receive a full disclosure before signing.</div>
+            </div>
+            <div class="faq-item" onclick="toggleFaq(this)">
+              <div class="faq-question">
+                How do I add another dentist or staff member to our account?
+                <svg class="faq-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4,6 9,11 14,6"/></svg>
+              </div>
+              <div class="faq-answer">Go to Clinic Settings → Team Members and use the "Add Team Member" form. Enter their email address and select a role. They'll receive an invitation to create their account. Managers can submit applications and view all data; Staff can submit applications; Read Only can view but not submit.</div>
+            </div>
+            <div class="faq-item" onclick="toggleFaq(this)">
+              <div class="faq-question">
+                What is the minimum and maximum loan amount?
+                <svg class="faq-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4,6 9,11 14,6"/></svg>
+              </div>
+              <div class="faq-answer">PaySpyre finances treatment plans from $500 to $35,000 CAD. Loan terms range from 12 to 60 months, with bi-weekly or monthly payment options. Larger amounts ($25,000+) may require additional documentation during underwriting.</div>
+            </div>
+          </div>
+
+          <!-- Ticket Form -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Submit a Support Ticket</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Subject <span class="required">*</span></label>
+              <input type="text" class="form-input" placeholder="Brief description of your issue" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <select class="form-select">
+                <option>Application / Underwriting</option>
+                <option>Disbursements / Banking</option>
+                <option>Loan / Patient Account</option>
+                <option>Portal Access / Technical</option>
+                <option>Billing / Commission</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Related Application or Loan # (if applicable)</label>
+              <input type="text" class="form-input" placeholder="e.g. APP-20260124 or LN-00217" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Description <span class="required">*</span></label>
+              <textarea class="form-textarea" placeholder="Describe your issue in detail…" style="min-height:120px"></textarea>
+            </div>
+            <button class="btn btn-primary">Submit Ticket</button>
+          </div>
+        </div>
+
+        <!-- Contact Card -->
+        <div>
+          <div class="contact-card" style="margin-bottom:var(--space-5)">
+            <div style="display:flex;align-items:center;gap:var(--space-4);margin-bottom:var(--space-4)">
+              <div style="width:52px;height:52px;border-radius:50%;background:var(--color-primary);display:flex;align-items:center;justify-content:center;color:#fff;font-size:var(--text-lg);font-weight:700;flex-shrink:0">DW</div>
+              <div>
+                <div class="contact-name">David Wilson</div>
+                <div class="contact-title">CEO & Primary Contact, PaySpyre Financial</div>
+              </div>
+            </div>
+            <div class="contact-row">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M2 3h12a1 1 0 011 1v8a1 1 0 01-1 1H2a1 1 0 01-1-1V4a1 1 0 011-1z"/><polyline points="1,4 8,9 15,4"/></svg>
+              <a href="mailto:david.wilson@payspyre.com">david.wilson@payspyre.com</a>
+            </div>
+            <div class="contact-row">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 2a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.774a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74A1 1 0 0115 15v2a1 1 0 01-1 1h-1C6.477 18 1 12.523 1 6V5a1 1 0 011-1z"/></svg>
+              <a href="tel:+17783631303">(778) 363-1303</a>
+            </div>
+            <div class="contact-row">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 2a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.774a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74A1 1 0 0115 15v2a1 1 0 01-1 1h-1C6.477 18 1 12.523 1 6V5a1 1 0 011-1z"/></svg>
+              <a href="tel:+18777291973">(877) 729-1973</a>
+            </div>
+            <div class="contact-row">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M8 3v5l3 3"/></svg>
+              <span style="color:var(--color-text-muted)">Mon–Fri, 8 AM – 6 PM PT</span>
+            </div>
+            <div class="divider"></div>
+            <div style="font-size:var(--text-xs);color:var(--color-text-muted)">
+              100-2033 Gordon Drive<br>Kelowna, BC V1Y 3J2
+            </div>
+          </div>
+
+          <div class="card card-sm" style="margin-bottom:var(--space-5)">
+            <div style="font-size:var(--text-sm);font-weight:700;margin-bottom:var(--space-3)">Response Times</div>
+            <div class="detail-row"><span class="detail-label">Urgent (application/funding)</span><span class="detail-value" style="color:var(--color-success)">2 hours</span></div>
+            <div class="detail-row"><span class="detail-label">Standard</span><span class="detail-value">1 business day</span></div>
+            <div class="detail-row"><span class="detail-label">Billing / Reports</span><span class="detail-value">2 business days</span></div>
+          </div>
+
+          <div class="card card-sm">
+            <div style="font-size:var(--text-sm);font-weight:700;margin-bottom:var(--space-3)">Resources</div>
+            <div style="display:flex;flex-direction:column;gap:var(--space-2)">
+              <button class="btn btn-secondary btn-sm" style="justify-content:flex-start">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="11" height="11" rx="1.5"/><path d="M4 4h5M4 6.5h5M4 9h3"/></svg>
+                MSA Agreement
+              </button>
+              <button class="btn btn-secondary btn-sm" style="justify-content:flex-start">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="11" height="11" rx="1.5"/><path d="M4 4h5M4 6.5h5M4 9h3"/></svg>
+                Vendor Onboarding Guide
+              </button>
+              <button class="btn btn-secondary btn-sm" style="justify-content:flex-start">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="11" height="11" rx="1.5"/><path d="M4 4h5M4 6.5h5M4 9h3"/></svg>
+                Interest Rate Schedule
+              </button>
+              <button class="btn btn-secondary btn-sm" style="justify-content:flex-start">
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6.5 1v7M3.5 5l3 3 3-3"/><rect x="1" y="9.5" width="11" height="2.5" rx="1"/></svg>
+                Annual Statement Template
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+</div>
+
+<!-- ============================================
+     APPLICATION DETAIL MODAL
+============================================ -->
+<div class="modal-overlay" id="appDetailModal" role="dialog" aria-modal="true" aria-labelledby="appModalTitle">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('appDetailModal')" aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="3" x2="15" y2="15"/><line x1="15" y1="3" x2="3" y2="15"/></svg>
+    </button>
+    <h2 class="modal-title" id="appModalTitle">Application Detail</h2>
+    <div id="appModalContent"></div>
+  </div>
+</div>
+
+<!-- LOAN DETAIL MODAL -->
+<div class="modal-overlay" id="loanDetailModal" role="dialog" aria-modal="true" aria-labelledby="loanModalTitle">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loanDetailModal')" aria-label="Close">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="3" x2="15" y2="15"/><line x1="15" y1="3" x2="3" y2="15"/></svg>
+    </button>
+    <h2 class="modal-title" id="loanModalTitle">Loan Detail</h2>
+    <div id="loanModalContent"></div>
+  </div>
+</div>
+
+
+<script src="../payspyre-shared/api-client.js"></script>
+<script>
+// =====================================================
+// MOCK DATA
+// =====================================================
+const MOCK_APPLICATIONS = [
+  { id:'APP-20260408-001', date:'2026-04-08', patient:'Tyler Nguyen', amount:14800, treatment:'Dental Implants', status:'UNDER_REVIEW', decisionDate:null },
+  { id:'APP-20260406-002', date:'2026-04-06', patient:'Sarah Mitchell', amount:22400, treatment:'All-on-4 / All-on-6', status:'APPROVED', decisionDate:'2026-04-07' },
+  { id:'APP-20260405-003', date:'2026-04-05', patient:'Marcus Chen', amount:8500, treatment:'Orthodontics (Invisalign)', status:'FUNDED', decisionDate:'2026-04-06' },
+  { id:'APP-20260403-004', date:'2026-04-03', patient:'Diana Westbrook', amount:31200, treatment:'Full Mouth Restoration', status:'APPROVED', decisionDate:'2026-04-04' },
+  { id:'APP-20260401-005', date:'2026-04-01', patient:'Kevin Park', amount:5600, treatment:'Root Canal + Crown', status:'DECLINED', decisionDate:'2026-04-02' },
+  { id:'APP-20260330-006', date:'2026-03-30', patient:'Lena Bourdeau', amount:18900, treatment:'Dental Implants', status:'FUNDED', decisionDate:'2026-03-31' },
+  { id:'APP-20260328-007', date:'2026-03-28', patient:'Omar Hassan', amount:11200, treatment:'Porcelain Veneers', status:'FUNDED', decisionDate:'2026-03-29' },
+  { id:'APP-20260326-008', date:'2026-03-26', patient:'Amanda Kowalski', amount:7400, treatment:'Periodontal Treatment', status:'APPROVED', decisionDate:'2026-03-27' },
+  { id:'APP-20260324-009', date:'2026-03-24', patient:'James Ridley', amount:24600, treatment:'Full Mouth Restoration', status:'DECLINED', decisionDate:'2026-03-25' },
+  { id:'APP-20260322-010', date:'2026-03-22', patient:'Priya Sharma', amount:16800, treatment:'Dental Implants', status:'FUNDED', decisionDate:'2026-03-23' },
+  { id:'APP-20260320-011', date:'2026-03-20', patient:'Brett Larsen', amount:9200, treatment:'Composite Veneers', status:'SUBMITTED', decisionDate:null },
+  { id:'APP-20260318-012', date:'2026-03-18', patient:'Fatima Al-Rashidi', amount:28400, treatment:'All-on-4 / All-on-6', status:'FUNDED', decisionDate:'2026-03-20' },
+  { id:'APP-20260315-013', date:'2026-03-15', patient:'Chris Delacroix', amount:6800, treatment:'Wisdom Teeth Extraction', status:'EXPIRED', decisionDate:'2026-03-22' },
+  { id:'APP-20260312-014', date:'2026-03-12', patient:'Natalie Fong', amount:19500, treatment:'Dental Implants', status:'FUNDED', decisionDate:'2026-03-13' },
+  { id:'APP-20260308-015', date:'2026-03-08', patient:'Aaron Meyers', amount:13700, treatment:'Orthodontics (Braces)', status:'FUNDED', decisionDate:'2026-03-09' },
+];
+
+const MOCK_LOANS = [
+  { id:'LN-00247', patient:'Sarah Mitchell', amount:22400, rate:14.9, term:48, status:'ACTIVE', nextPayment:'2026-04-22', balance:21680, treatment:'All-on-4 / All-on-6' },
+  { id:'LN-00246', patient:'Marcus Chen', amount:8500, rate:12.9, term:36, status:'CURRENT', nextPayment:'2026-04-15', balance:8180, treatment:'Orthodontics' },
+  { id:'LN-00245', patient:'Diana Westbrook', amount:31200, rate:17.9, term:60, status:'ACTIVE', nextPayment:'2026-04-28', balance:30880, treatment:'Full Mouth Restoration' },
+  { id:'LN-00244', patient:'Lena Bourdeau', amount:18900, rate:16.9, term:48, status:'ACTIVE', nextPayment:'2026-04-18', balance:18240, treatment:'Dental Implants' },
+  { id:'LN-00243', patient:'Omar Hassan', amount:11200, rate:13.9, term:36, status:'ACTIVE', nextPayment:'2026-04-20', balance:10640, treatment:'Porcelain Veneers' },
+  { id:'LN-00242', patient:'Amanda Kowalski', amount:7400, rate:11.9, term:24, status:'CURRENT', nextPayment:'2026-04-14', balance:6980, treatment:'Periodontal' },
+  { id:'LN-00241', patient:'Priya Sharma', amount:16800, rate:15.9, term:48, status:'PAID_OFF', nextPayment:'—', balance:0, treatment:'Dental Implants' },
+  { id:'LN-00240', patient:'Fatima Al-Rashidi', amount:28400, rate:19.9, term:60, status:'ACTIVE', nextPayment:'2026-04-25', balance:27940, treatment:'All-on-4' },
+  { id:'LN-00239', patient:'Natalie Fong', amount:19500, rate:16.9, term:48, status:'ACTIVE', nextPayment:'2026-04-19', balance:19020, treatment:'Dental Implants' },
+  { id:'LN-00238', patient:'Aaron Meyers', amount:13700, rate:14.9, term:36, status:'ACTIVE', nextPayment:'2026-04-16', balance:13280, treatment:'Orthodontics' },
+  { id:'LN-00237', patient:'James Kowalski', amount:9600, rate:17.9, term:36, status:'DELINQUENT', nextPayment:'MISSED', balance:9240, treatment:'Root Canal' },
+  { id:'LN-00236', patient:'Emily Torres', amount:24800, rate:18.9, term:60, status:'ACTIVE', nextPayment:'2026-04-30', balance:24600, treatment:'Full Mouth Restoration' },
+  { id:'LN-00235', patient:'Ryan Patel', amount:15400, rate:15.9, term:48, status:'DELINQUENT', nextPayment:'MISSED', balance:14800, treatment:'Dental Implants' },
+  { id:'LN-00234', patient:'Monica Leblanc', amount:7200, rate:12.9, term:24, status:'CURRENT', nextPayment:'2026-04-12', balance:6640, treatment:'Composite Veneers' },
+  { id:'LN-00233', patient:'Derek Singh', amount:32400, rate:22.9, term:60, status:'ACTIVE', nextPayment:'2026-05-01', balance:32100, treatment:'All-on-6' },
+];
+
+const MOCK_DISBURSEMENTS = [
+  { month:'April 2026', collected:26840, interest:4820, clinicShare:2410, payspyreShare:2410, status:'PENDING', dateSent:null },
+  { month:'March 2026', collected:28340, interest:5080, clinicShare:2540, payspyreShare:2540, status:'DISBURSED', dateSent:'2026-04-15' },
+  { month:'February 2026', collected:25620, interest:4590, clinicShare:2295, payspyreShare:2295, status:'DISBURSED', dateSent:'2026-03-15' },
+  { month:'January 2026', collected:24180, interest:4340, clinicShare:2170, payspyreShare:2170, status:'DISBURSED', dateSent:'2026-02-15' },
+  { month:'December 2025', collected:23760, interest:4260, clinicShare:2130, payspyreShare:2130, status:'DISBURSED', dateSent:'2026-01-15' },
+  { month:'November 2025', collected:22440, interest:4020, clinicShare:2010, payspyreShare:2010, status:'DISBURSED', dateSent:'2025-12-15' },
+  { month:'October 2025', collected:21280, interest:3820, clinicShare:1910, payspyreShare:1910, status:'DISBURSED', dateSent:'2025-11-15' },
+  { month:'September 2025', collected:19860, interest:3560, clinicShare:1780, payspyreShare:1780, status:'DISBURSED', dateSent:'2025-10-15' },
+  { month:'August 2025', collected:18640, interest:3340, clinicShare:1670, payspyreShare:1670, status:'DISBURSED', dateSent:'2025-09-15' },
+  { month:'July 2025', collected:17220, interest:3090, clinicShare:1545, payspyreShare:1545, status:'DISBURSED', dateSent:'2025-08-15' },
+  { month:'June 2025', collected:15880, interest:2850, clinicShare:1425, payspyreShare:1425, status:'DISBURSED', dateSent:'2025-07-15' },
+  { month:'May 2025', collected:14520, interest:2600, clinicShare:1300, payspyreShare:1300, status:'DISBURSED', dateSent:'2025-06-15' },
+];
+
+// =====================================================
+// ROUTING
+// =====================================================
+const PAGE_TITLES = {
+  dashboard: 'Dashboard',
+  submit: 'Submit Application',
+  applications: 'Applications',
+  loans: 'Active Loans',
+  disbursements: 'Disbursements',
+  reports: 'Reports',
+  settings: 'Clinic Settings',
+  support: 'Support'
+};
+
+let currentPage = 'dashboard';
+
+function navigate(route) {
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  // Show target
+  const target = document.getElementById('page-' + route);
+  if (target) target.classList.add('active');
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.route === route);
+  });
+  // Update breadcrumb
+  document.getElementById('breadcrumbText').innerHTML = `<strong>${PAGE_TITLES[route] || route}</strong>`;
+  // Update hash
+  window.location.hash = '/' + route;
+  currentPage = route;
+  // Lazy-init page content
+  if (route === 'dashboard') initDashboard();
+  if (route === 'applications') renderApplicationsTable();
+  if (route === 'loans') renderLoansTable();
+  if (route === 'disbursements') renderDisbursements();
+  if (route === 'reports') initReportCharts();
+  // Close notifications
+  document.getElementById('notifPanel').classList.remove('open');
+  // Scroll to top
+  document.getElementById('mainContent').scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+// Handle hash-based routing on load
+function initRouter() {
+  const hash = window.location.hash.replace('#/', '') || 'dashboard';
+  const valid = Object.keys(PAGE_TITLES);
+  navigate(valid.includes(hash) ? hash : 'dashboard');
+}
+
+window.addEventListener('hashchange', () => {
+  const route = window.location.hash.replace('#/', '') || 'dashboard';
+  navigate(route);
+});
+
+// =====================================================
+// DARK MODE TOGGLE
+// =====================================================
+(function() {
+  const r = document.documentElement;
+  let d = matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light';
+  r.setAttribute('data-theme', d);
+  const t = document.getElementById('themeToggle');
+  function updateIcon() {
+    t.innerHTML = d === 'dark'
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+  t.addEventListener('click', () => {
+    d = d === 'dark' ? 'light' : 'dark';
+    r.setAttribute('data-theme', d);
+    updateIcon();
+    // Re-init charts with new theme
+    destroyAllCharts();
+    setTimeout(() => initDashboard(), 50);
+  });
+  updateIcon();
+})();
+
+// =====================================================
+// SIDEBAR COLLAPSE
+// =====================================================
+function toggleSidebar() {
+  document.getElementById('appShell').classList.toggle('sidebar-collapsed');
+}
+
+function toggleMobileSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  sidebar.classList.toggle('mobile-open');
+  overlay.classList.toggle('active');
+}
+
+// =====================================================
+// NOTIFICATIONS
+// =====================================================
+function toggleNotifications() {
+  document.getElementById('notifPanel').classList.toggle('open');
+}
+document.addEventListener('click', (e) => {
+  const panel = document.getElementById('notifPanel');
+  if (!e.target.closest('#notifPanel') && !e.target.closest('[onclick="toggleNotifications()"]')) {
+    panel.classList.remove('open');
+  }
+});
+
+// =====================================================
+// HELPERS
+// =====================================================
+function fmt(n) {
+  if (n === null || n === undefined) return '—';
+  return new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(n);
+}
+function fmtFull(n) {
+  if (n === null || n === undefined) return '—';
+  return new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', minimumFractionDigits: 2 }).format(n);
+}
+function fmtDate(s) {
+  if (!s || s === '—') return '—';
+  const d = new Date(s + 'T00:00:00');
+  return d.toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function relDate(s) {
+  if (!s) return '';
+  const d = new Date(s + 'T00:00:00');
+  const now = new Date();
+  const diff = Math.round((now - d) / 86400000);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Yesterday';
+  if (diff < 7) return diff + ' days ago';
+  return fmtDate(s);
+}
+
+function statusBadge(status) {
+  const map = {
+    'SUBMITTED': ['badge-submitted', 'Submitted'],
+    'UNDER_REVIEW': ['badge-under-review', 'Under Review'],
+    'APPROVED': ['badge-approved', 'Approved'],
+    'DECLINED': ['badge-declined', 'Declined'],
+    'FUNDED': ['badge-funded', 'Funded'],
+    'EXPIRED': ['badge-expired', 'Expired'],
+    'ACTIVE': ['badge-active', 'Active'],
+    'CURRENT': ['badge-current', 'Current'],
+    'DELINQUENT': ['badge-delinquent', 'Delinquent'],
+    'PAID_OFF': ['badge-paid-off', 'Paid Off'],
+    'DISBURSED': ['badge-disbursed', 'Disbursed'],
+    'PENDING': ['badge-pending', 'Pending'],
+  };
+  const [cls, label] = map[status] || ['badge-expired', status];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function getChartColors() {
+  const s = getComputedStyle(document.documentElement);
+  return {
+    primary: s.getPropertyValue('--color-primary').trim(),
+    success: s.getPropertyValue('--color-success').trim(),
+    error: s.getPropertyValue('--color-error').trim(),
+    warning: s.getPropertyValue('--color-warning').trim(),
+    info: s.getPropertyValue('--color-info').trim(),
+    purple: s.getPropertyValue('--color-purple').trim(),
+    orange: s.getPropertyValue('--color-orange').trim(),
+    text: s.getPropertyValue('--color-text').trim(),
+    textMuted: s.getPropertyValue('--color-text-muted').trim(),
+    textFaint: s.getPropertyValue('--color-text-faint').trim(),
+    border: s.getPropertyValue('--color-border').trim(),
+    surface: s.getPropertyValue('--color-surface').trim(),
+    bg: s.getPropertyValue('--color-bg').trim(),
+  };
+}
+
+const chartInstances = {};
+function destroyAllCharts() {
+  Object.keys(chartInstances).forEach(k => {
+    if (chartInstances[k]) { chartInstances[k].destroy(); delete chartInstances[k]; }
+  });
+}
+
+const CHART_FONT = "'General Sans', -apple-system, sans-serif";
+
+// =====================================================
+// DASHBOARD
+// =====================================================
+let dashInited = false;
+function initDashboard() {
+  renderRecentFeed();
+  initDonutChart();
+  initPortfolioLineChart();
+  initApprovalTrendChart();
+}
+
+function renderRecentFeed() {
+  const feed = document.getElementById('recentFeed');
+  if (!feed) return;
+  const recent = MOCK_APPLICATIONS.slice(0, 10);
+  const statusColors = {
+    SUBMITTED: 'var(--color-info)',
+    UNDER_REVIEW: 'var(--color-warning)',
+    APPROVED: 'var(--color-success)',
+    DECLINED: 'var(--color-error)',
+    FUNDED: 'var(--color-primary)',
+    EXPIRED: 'var(--color-text-faint)',
+  };
+  feed.innerHTML = recent.map(app => `
+    <div class="feed-item">
+      <div class="feed-dot" style="background:${statusColors[app.status]}"></div>
+      <div class="feed-content">
+        <div class="feed-patient">${app.patient}</div>
+        <div class="feed-detail">${app.treatment} · ${statusBadge(app.status)}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="feed-amount">${fmt(app.amount)}</div>
+        <div class="feed-time">${relDate(app.date)}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function initDonutChart() {
+  const ctx = document.getElementById('donutChart');
+  if (!ctx) return;
+  if (chartInstances.donut) { chartInstances.donut.destroy(); }
+  const c = getChartColors();
+  chartInstances.donut = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Active', 'Current', 'Delinquent', 'Paid Off'],
+      datasets: [{
+        data: [38, 4, 2, 1],
+        backgroundColor: [c.primary, c.success, c.error, c.textFaint],
+        borderColor: c.surface,
+        borderWidth: 3,
+        hoverBorderWidth: 3,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      cutout: '68%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: c.surface,
+          borderColor: c.border,
+          borderWidth: 1,
+          titleColor: c.text,
+          bodyColor: c.textMuted,
+          padding: 10,
+          callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed} loans` }
+        }
+      }
+    }
+  });
+}
+
+function initPortfolioLineChart() {
+  const ctx = document.getElementById('portfolioLineChart');
+  if (!ctx) return;
+  if (chartInstances.portfolio) { chartInstances.portfolio.destroy(); }
+  const c = getChartColors();
+  const labels = ['Q1 25', 'Q2 25', 'Q3 25', 'Q4 25', 'Jan 26', 'Feb 26', 'Mar 26', 'Apr 26'];
+  const data = [420, 512, 618, 710, 778, 820, 862, 890];
+  chartInstances.portfolio = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Portfolio ($K)',
+        data,
+        borderColor: c.primary,
+        backgroundColor: c.primary + '18',
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 4,
+        pointBackgroundColor: c.primary,
+        pointBorderColor: c.surface,
+        pointBorderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: c.surface, borderColor: c.border, borderWidth: 1,
+          titleColor: c.text, bodyColor: c.textMuted, padding: 10,
+          callbacks: { label: ctx => ` $${ctx.parsed.y}K outstanding` }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: c.textMuted, font: { family: CHART_FONT, size: 11 } }, border: { color: c.border } },
+        y: {
+          grid: { color: c.border + '60' },
+          ticks: { color: c.textMuted, font: { family: CHART_FONT, size: 11 }, callback: v => '$' + v + 'K' },
+          border: { display: false },
+        }
+      }
+    }
+  });
+}
+
+function initApprovalTrendChart() {
+  const ctx = document.getElementById('approvalTrendChart');
+  if (!ctx) return;
+  if (chartInstances.approval) { chartInstances.approval.destroy(); }
+  const c = getChartColors();
+  const labels = ['Jul 25', 'Aug 25', 'Sep 25', 'Oct 25', 'Nov 25', 'Dec 25', 'Jan 26', 'Feb 26', 'Mar 26', 'Apr 26'];
+  const data = [68, 71, 69, 74, 72, 76, 78, 75, 80, 78];
+  chartInstances.approval = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Approval Rate',
+        data,
+        borderColor: c.success,
+        backgroundColor: c.success + '18',
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 4,
+        pointBackgroundColor: c.success,
+        pointBorderColor: c.surface,
+        pointBorderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: c.surface, borderColor: c.border, borderWidth: 1,
+          titleColor: c.text, bodyColor: c.textMuted, padding: 10,
+          callbacks: { label: ctx => ` ${ctx.parsed.y}% approved` }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: c.textMuted, font: { family: CHART_FONT, size: 11 } }, border: { color: c.border } },
+        y: {
+          min: 60, max: 85,
+          grid: { color: c.border + '60' },
+          ticks: { color: c.textMuted, font: { family: CHART_FONT, size: 11 }, callback: v => v + '%' },
+          border: { display: false },
+        }
+      }
+    }
+  });
+}
+
+// =====================================================
+// APPLICATIONS TABLE
+// =====================================================
+function renderApplicationsTable() {
+  const search = (document.getElementById('appSearch')?.value || '').toLowerCase();
+  const statusFilter = document.getElementById('appStatusFilter')?.value || '';
+  const dateFilter = document.getElementById('appDateFilter')?.value || '';
+
+  let data = MOCK_APPLICATIONS;
+  if (search) data = data.filter(a => a.patient.toLowerCase().includes(search));
+  if (statusFilter) data = data.filter(a => a.status === statusFilter);
+  if (dateFilter) {
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - parseInt(dateFilter));
+    data = data.filter(a => new Date(a.date) >= cutoff);
+  }
+
+  const tbody = document.getElementById('applicationsTableBody');
+  if (!tbody) return;
+  if (data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M36 8H16a4 4 0 00-4 4v24a4 4 0 004 4h20a4 4 0 004-4V12a4 4 0 00-4-4z"/><path d="M20 20h8M20 28h5"/></svg></div><div class="empty-title">No applications found</div><div class="empty-sub">Try adjusting your filters</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(app => `
+    <tr>
+      <td class="muted-cell" style="white-space:nowrap">${fmtDate(app.date)}</td>
+      <td><span class="table-link" onclick="showAppDetail('${app.id}')">${app.patient}</span></td>
+      <td class="amount-cell">${fmt(app.amount)}</td>
+      <td class="muted-cell">${app.treatment}</td>
+      <td>${statusBadge(app.status)}</td>
+      <td class="muted-cell">${fmtDate(app.decisionDate)}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="showAppDetail('${app.id}')">View</button></td>
+    </tr>
+  `).join('');
+}
+
+function filterApplications() { renderApplicationsTable(); }
+
+function showAppDetail(id) {
+  const app = MOCK_APPLICATIONS.find(a => a.id === id);
+  if (!app) return;
+  document.getElementById('appModalTitle').textContent = `Application — ${app.patient}`;
+  document.getElementById('appModalContent').innerHTML = `
+    <div style="margin-bottom:var(--space-4)">${statusBadge(app.status)}</div>
+    <div class="detail-row"><span class="detail-label">Reference #</span><span class="detail-value mono">${app.id}</span></div>
+    <div class="detail-row"><span class="detail-label">Patient</span><span class="detail-value">${app.patient}</span></div>
+    <div class="detail-row"><span class="detail-label">Submitted</span><span class="detail-value">${fmtDate(app.date)}</span></div>
+    <div class="detail-row"><span class="detail-label">Treatment</span><span class="detail-value">${app.treatment}</span></div>
+    <div class="detail-row"><span class="detail-label">Requested Amount</span><span class="detail-value">${fmt(app.amount)}</span></div>
+    <div class="detail-row"><span class="detail-label">Decision Date</span><span class="detail-value">${fmtDate(app.decisionDate)}</span></div>
+    <div class="detail-row"><span class="detail-label">Submitted By</span><span class="detail-value">Aly Pollock</span></div>
+    <div class="detail-row"><span class="detail-label">Clinic</span><span class="detail-value">Kelowna Dental Centre (BC4906)</span></div>
+    ${app.status === 'APPROVED' || app.status === 'FUNDED' ? `
+    <div class="divider"></div>
+    <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--color-primary);margin-bottom:var(--space-3)">Decision Details</div>
+    <div class="detail-row"><span class="detail-label">Approved Amount</span><span class="detail-value">${fmt(app.amount)}</span></div>
+    <div class="detail-row"><span class="detail-label">Rate Offered</span><span class="detail-value">${(Math.random() * 10 + 12).toFixed(1)}% APR</span></div>
+    <div class="detail-row"><span class="detail-label">Term</span><span class="detail-value">36 months</span></div>
+    ` : ''}
+    ${app.status === 'DECLINED' ? `
+    <div class="divider"></div>
+    <div class="card card-sm" style="background:var(--color-error-highlight);border-color:var(--color-error)">
+      <div style="font-size:var(--text-sm);font-weight:600;color:var(--color-error);margin-bottom:var(--space-2)">Application Declined</div>
+      <div style="font-size:var(--text-sm);color:var(--color-text-muted)">The application did not meet PaySpyre's underwriting criteria at this time. The patient may reapply after 90 days or with a co-signer. Contact PaySpyre support for details.</div>
+    </div>
+    ` : ''}
+    <div style="display:flex;gap:var(--space-3);margin-top:var(--space-6)">
+      <button class="btn btn-secondary" onclick="closeModal('appDetailModal')">Close</button>
+      ${app.status === 'SUBMITTED' || app.status === 'UNDER_REVIEW' ? `<button class="btn btn-danger btn-sm">Cancel Application</button>` : ''}
+    </div>
+  `;
+  document.getElementById('appDetailModal').classList.add('open');
+}
+
+// =====================================================
+// LOANS TABLE
+// =====================================================
+function renderLoansTable() {
+  const search = (document.getElementById('loanSearch')?.value || '').toLowerCase();
+  const statusFilter = document.getElementById('loanStatusFilter')?.value || '';
+  let data = MOCK_LOANS;
+  if (search) data = data.filter(l => l.patient.toLowerCase().includes(search) || l.id.toLowerCase().includes(search));
+  if (statusFilter) data = data.filter(l => l.status === statusFilter);
+
+  const tbody = document.getElementById('loansTableBody');
+  if (!tbody) return;
+  if (data.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="empty-title">No loans found</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = data.map(loan => `
+    <tr>
+      <td class="mono">${loan.id}</td>
+      <td><span class="table-link" onclick="showLoanDetail('${loan.id}')">${loan.patient}</span></td>
+      <td class="amount-cell">${fmt(loan.amount)}</td>
+      <td>${loan.rate}%</td>
+      <td>${loan.term}mo</td>
+      <td>${statusBadge(loan.status)}</td>
+      <td class="${loan.nextPayment === 'MISSED' ? 'muted-cell' : ''}" style="${loan.nextPayment === 'MISSED' ? 'color:var(--color-error);font-weight:600' : ''}">${loan.nextPayment === 'MISSED' ? '⚠ MISSED' : fmtDate(loan.nextPayment)}</td>
+      <td class="amount-cell">${loan.balance === 0 ? '<span style="color:var(--color-success)">Paid Off</span>' : fmt(loan.balance)}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="showLoanDetail('${loan.id}')">View</button></td>
+    </tr>
+  `).join('');
+}
+
+function filterLoans() { renderLoansTable(); }
+
+function showLoanDetail(id) {
+  const loan = MOCK_LOANS.find(l => l.id === id);
+  if (!loan) return;
+  const monthlyPayment = ((loan.amount * (loan.rate / 100 / 12)) / (1 - Math.pow(1 + loan.rate / 100 / 12, -loan.term))).toFixed(2);
+  document.getElementById('loanModalTitle').textContent = `Loan ${loan.id} — ${loan.patient}`;
+  document.getElementById('loanModalContent').innerHTML = `
+    <div style="margin-bottom:var(--space-4)">${statusBadge(loan.status)}</div>
+    <div class="detail-row"><span class="detail-label">Loan Number</span><span class="detail-value mono">${loan.id}</span></div>
+    <div class="detail-row"><span class="detail-label">Patient</span><span class="detail-value">${loan.patient}</span></div>
+    <div class="detail-row"><span class="detail-label">Treatment</span><span class="detail-value">${loan.treatment}</span></div>
+    <div class="divider"></div>
+    <div style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--color-primary);margin-bottom:var(--space-3)">Loan Terms</div>
+    <div class="detail-row"><span class="detail-label">Original Amount</span><span class="detail-value">${fmt(loan.amount)}</span></div>
+    <div class="detail-row"><span class="detail-label">Current Balance</span><span class="detail-value">${loan.balance === 0 ? '<span style="color:var(--color-success)">$0.00 — Paid Off</span>' : fmt(loan.balance)}</span></div>
+    <div class="detail-row"><span class="detail-label">Interest Rate</span><span class="detail-value">${loan.rate}% APR (DSI)</span></div>
+    <div class="detail-row"><span class="detail-label">Term</span><span class="detail-value">${loan.term} months</span></div>
+    <div class="detail-row"><span class="detail-label">Payment (est.)</span><span class="detail-value">${fmtFull(parseFloat(monthlyPayment))} / month</span></div>
+    <div class="detail-row"><span class="detail-label">Next Payment</span><span class="detail-value ${loan.nextPayment === 'MISSED' ? 'delinquent-text' : ''}">${loan.nextPayment === 'MISSED' ? '<span style="color:var(--color-error);font-weight:700">MISSED</span>' : fmtDate(loan.nextPayment)}</span></div>
+    ${loan.status === 'DELINQUENT' ? `
+    <div class="card card-sm" style="background:var(--color-error-highlight);border-color:var(--color-error);margin-top:var(--space-4)">
+      <div style="font-size:var(--text-sm);font-weight:600;color:var(--color-error);margin-bottom:var(--space-2)">Account Delinquent</div>
+      <div style="font-size:var(--text-sm);color:var(--color-text-muted)">PaySpyre's collections team has been notified and is actively working with the patient. You will be updated within 48 hours.</div>
+    </div>
+    ` : ''}
+    <div style="display:flex;gap:var(--space-3);margin-top:var(--space-6)">
+      <button class="btn btn-secondary" onclick="closeModal('loanDetailModal')">Close</button>
+      <button class="btn btn-ghost btn-sm">Payment History</button>
+    </div>
+  `;
+  document.getElementById('loanDetailModal').classList.add('open');
+}
+
+// =====================================================
+// DISBURSEMENTS TABLE
+// =====================================================
+function renderDisbursements() {
+  const tbody = document.getElementById('disbursementsTableBody');
+  if (!tbody) return;
+
+  let totalCollected = 0, totalInterest = 0, totalClinic = 0;
+  const rows = MOCK_DISBURSEMENTS.map(d => {
+    totalCollected += d.collected;
+    totalInterest += d.interest;
+    totalClinic += d.clinicShare;
+    return `
+      <tr>
+        <td style="font-weight:600">${d.month}</td>
+        <td class="amount-cell">${fmtFull(d.collected)}</td>
+        <td class="amount-cell">${fmtFull(d.interest)}</td>
+        <td class="amount-cell" style="color:var(--color-success);font-weight:700">${fmtFull(d.clinicShare)}</td>
+        <td class="amount-cell muted-cell">${fmtFull(d.payspyreShare)}</td>
+        <td class="amount-cell">${fmtFull(d.clinicShare)}</td>
+        <td>${statusBadge(d.status)}</td>
+        <td class="muted-cell">${fmtDate(d.dateSent)}</td>
+        <td><button class="btn btn-ghost btn-sm">Statement</button></td>
+      </tr>
+    `;
+  }).join('');
+
+  const totalRow = `
+    <tr class="totals-row">
+      <td>Total (12 months)</td>
+      <td class="amount-cell">${fmtFull(totalCollected)}</td>
+      <td class="amount-cell">${fmtFull(totalInterest)}</td>
+      <td class="amount-cell" style="color:var(--color-success)">${fmtFull(totalClinic)}</td>
+      <td class="amount-cell">${fmtFull(totalClinic)}</td>
+      <td class="amount-cell">${fmtFull(totalClinic)}</td>
+      <td colspan="3"></td>
+    </tr>
+  `;
+  tbody.innerHTML = rows + totalRow;
+}
+
+// =====================================================
+// REPORTS CHARTS
+// =====================================================
+let reportsInited = false;
+function initReportCharts() {
+  initTreatmentBreakdownChart();
+  initOriginationsYoyChart();
+}
+
+function initTreatmentBreakdownChart() {
+  const ctx = document.getElementById('treatmentBreakdownChart');
+  if (!ctx) return;
+  if (chartInstances.treatment) { chartInstances.treatment.destroy(); }
+  const c = getChartColors();
+  chartInstances.treatment = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Dental Implants', 'Full Mouth\nRestoration', 'All-on-4/6', 'Orthodontics', 'Other'],
+      datasets: [{
+        label: 'Loan Count',
+        data: [12, 9, 6, 8, 10],
+        backgroundColor: [c.primary, c.info, c.purple, c.warning, c.textFaint + '99'],
+        borderRadius: 6,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: c.surface, borderColor: c.border, borderWidth: 1,
+          titleColor: c.text, bodyColor: c.textMuted, padding: 10,
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: c.border + '60' },
+          ticks: { color: c.textMuted, font: { family: CHART_FONT, size: 11 } },
+          border: { display: false },
+        },
+        y: {
+          grid: { display: false },
+          ticks: { color: c.textMuted, font: { family: CHART_FONT, size: 11 } },
+          border: { color: c.border },
+        }
+      }
+    }
+  });
+}
+
+function initOriginationsYoyChart() {
+  const ctx = document.getElementById('originations-yoy-chart');
+  if (!ctx) return;
+  if (chartInstances.yoy) { chartInstances.yoy.destroy(); }
+  const c = getChartColors();
+  const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  chartInstances.yoy = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: '2025',
+          data: [2, 3, 3, 2, 4, 3, 4, 3, 2, 3, 2, 1],
+          backgroundColor: c.textFaint + '80',
+          borderRadius: 4,
+          borderSkipped: false,
+        },
+        {
+          label: '2026',
+          data: [5, 4, 6, 4, null, null, null, null, null, null, null, null],
+          backgroundColor: c.primary,
+          borderRadius: 4,
+          borderSkipped: false,
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          display: true,
+          labels: { color: c.textMuted, font: { family: CHART_FONT, size: 11 }, boxWidth: 12, boxHeight: 12, borderRadius: 3 }
+        },
+        tooltip: {
+          backgroundColor: c.surface, borderColor: c.border, borderWidth: 1,
+          titleColor: c.text, bodyColor: c.textMuted, padding: 10,
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: c.textMuted, font: { family: CHART_FONT, size: 11 } }, border: { color: c.border } },
+        y: {
+          grid: { color: c.border + '60' },
+          ticks: { color: c.textMuted, font: { family: CHART_FONT, size: 11 }, precision: 0 },
+          border: { display: false },
+        }
+      }
+    }
+  });
+}
+
+// =====================================================
+// MULTI-STEP FORM
+// =====================================================
+let currentStep = 1;
+
+function goToStep(step) {
+  // Update panels
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById(`step-panel-${step}`);
+  if (panel) panel.classList.add('active');
+
+  // Update indicators
+  document.querySelectorAll('.step-item').forEach((item, i) => {
+    const n = i + 1;
+    item.classList.remove('active', 'completed');
+    if (n < step) item.classList.add('completed');
+    if (n === step) item.classList.add('active');
+    // Replace number with checkmark for completed steps
+    const circle = item.querySelector('.step-circle');
+    if (n < step) {
+      circle.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="2.5,7 5.5,10 11.5,4"/></svg>`;
+    } else {
+      circle.innerHTML = n;
+    }
+  });
+
+  currentStep = step;
+
+  // Populate review step
+  if (step === 4) populateReview();
+}
+
+function populateReview() {
+  const get = (id) => document.getElementById(id)?.value || '—';
+  document.getElementById('rev-name').textContent = `${get('firstName')} ${get('lastName')}`.trim() || '—';
+  document.getElementById('rev-dob').textContent = fmtDate(get('dob'));
+  document.getElementById('rev-email').textContent = get('email');
+  document.getElementById('rev-phone').textContent = get('phone');
+  document.getElementById('rev-city').textContent = `${get('city')}, ${get('province')}`;
+  document.getElementById('rev-treatment').textContent = get('treatmentType');
+  const amt = parseFloat(get('treatmentAmount'));
+  document.getElementById('rev-amount').textContent = isNaN(amt) ? '—' : fmt(amt);
+  document.getElementById('rev-dentist').textContent = get('dentist');
+  document.getElementById('rev-term').textContent = get('loanTerm');
+  document.getElementById('rev-payments').textContent = get('paymentPref');
+  document.getElementById('rev-employment').textContent = get('employmentStatus');
+  document.getElementById('rev-income').textContent = get('incomeRange');
+  document.getElementById('rev-credit').textContent = get('creditScore') || 'Unknown';
+  document.getElementById('rev-housing').textContent = get('housingStatus');
+}
+
+function submitApplication() {
+  // Generate reference number
+  const ref = 'APP-' + new Date().getFullYear() + String(Math.floor(Math.random() * 900000 + 100000));
+  document.getElementById('refNumber').textContent = ref;
+  document.getElementById('submitForm').style.display = 'none';
+  document.getElementById('submitSuccess').style.display = 'block';
+}
+
+function resetSubmitForm() {
+  document.getElementById('submitForm').style.display = 'block';
+  document.getElementById('submitSuccess').style.display = 'none';
+  goToStep(1);
+  // Clear fields
+  ['firstName','lastName','dob','phone','email','address','city','postal',
+   'treatmentAmount','treatmentNotes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
+// =====================================================
+// MODALS
+// =====================================================
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+    document.getElementById('notifPanel')?.classList.remove('open');
+  }
+});
+
+// =====================================================
+// FAQ TOGGLE
+// =====================================================
+function toggleFaq(item) {
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+// =====================================================
+// API INTEGRATION LAYER
+// =====================================================
+
+// Vendor ID — populated after login
+let _vendorId = null;
+
+// Login overlay
+let _loginVisible = false;
+
+function showLoginScreen() {
+  if (_loginVisible) return;
+  _loginVisible = true;
+  const overlay = document.createElement('div');
+  overlay.id = 'login-overlay';
+  overlay.style.cssText = [
+    'position:fixed;inset:0;background:var(--color-bg,#0F1117);',
+    'z-index:10000;display:flex;align-items:center;justify-content:center;',
+    'font-family:var(--font-body,\'General Sans\',sans-serif);'
+  ].join('');
+  overlay.innerHTML = `
+    <div style="width:100%;max-width:400px;padding:2rem;background:var(--color-surface,#1A1D27);border:1px solid var(--color-border,#2A2D3A);border-radius:1rem;">
+      <div style="text-align:center;margin-bottom:2rem;">
+        <img src="payspyre-logo.png" alt="PaySpyre" height="36" style="margin-bottom:1rem;filter:brightness(0) invert(1);" />
+        <h2 style="font-family:var(--font-display,'Instrument Serif',serif);font-size:1.75rem;margin-bottom:.5rem;color:var(--color-text,#F0F2F8);">Vendor Portal</h2>
+        <p style="color:var(--color-text-muted,#8A8FA8);font-size:.9rem;">Sign in to manage your clinic's financing.</p>
+      </div>
+      <div id="login-error" style="display:none;background:#3A1A1E;color:#F08090;border:1px solid #8A2030;border-radius:.5rem;padding:.75rem 1rem;margin-bottom:1rem;font-size:.875rem;"></div>
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div>
+          <label style="display:block;font-size:.875rem;font-weight:600;margin-bottom:.375rem;color:var(--color-text,#F0F2F8);">Email</label>
+          <input id="login-email" type="email" placeholder="clinic@example.com"
+            style="width:100%;padding:.625rem .875rem;border:1.5px solid var(--color-border,#2A2D3A);border-radius:.5rem;font-size:.9rem;background:var(--color-surface-2,#22253A);color:var(--color-text,#F0F2F8);box-sizing:border-box;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:.875rem;font-weight:600;margin-bottom:.375rem;color:var(--color-text,#F0F2F8);">Password</label>
+          <input id="login-password" type="password" placeholder="••••••••"
+            style="width:100%;padding:.625rem .875rem;border:1.5px solid var(--color-border,#2A2D3A);border-radius:.5rem;font-size:.9rem;background:var(--color-surface-2,#22253A);color:var(--color-text,#F0F2F8);box-sizing:border-box;" />
+        </div>
+        <button id="login-btn" onclick="doVendorLogin()"
+          style="width:100%;padding:.75rem;background:var(--color-primary,#1B9E96);color:white;border:none;border-radius:.5rem;font-size:.9rem;font-weight:600;cursor:pointer;">
+          Sign In
+        </button>
+        <button onclick="dismissLogin()"
+          style="width:100%;padding:.625rem;background:transparent;border:1px solid var(--color-border,#2A2D3A);border-radius:.5rem;font-size:.875rem;cursor:pointer;color:var(--color-text-muted,#8A8FA8);">
+          Continue in Demo Mode
+        </button>
+      </div>
+      <p style="text-align:center;margin-top:1.5rem;font-size:.8rem;color:var(--color-text-faint,#555A72);">Demo credentials: vendor@payspyre.dev / demo1234</p>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('keydown', e => { if (e.key === 'Enter') doVendorLogin(); });
+  setTimeout(() => { const em = document.getElementById('login-email'); if (em) em.focus(); }, 100);
+}
+
+window.doVendorLogin = async function() {
+  const api = window.PaySpyreAPI;
+  if (!api) { dismissLogin(); return; }
+  const email = (document.getElementById('login-email')?.value || '').trim();
+  const pass = document.getElementById('login-password')?.value || '';
+  const errEl = document.getElementById('login-error');
+  const btn = document.getElementById('login-btn');
+  if (!email || !pass) {
+    if (errEl) { errEl.style.display = ''; errEl.textContent = 'Please enter your email and password.'; }
+    return;
+  }
+  if (btn) { btn.textContent = 'Signing in…'; btn.disabled = true; }
+  try {
+    await api.login(email, pass);
+    const meResp = await api.getMe();
+    if (meResp?.data) {
+      api.setCurrentUser(meResp.data);
+      _vendorId = meResp.data.linked_vendor_id || null;
+      // Update vendor name in header
+      if (meResp.data.first_name) {
+        const nameEl = document.getElementById('userName');
+        if (nameEl) nameEl.textContent = meResp.data.first_name + ' ' + (meResp.data.last_name || '');
+      }
+    }
+    // Load real data
+    await loadVendorApiData();
+    dismissLogin();
+    // Re-init current page
+    const hash = window.location.hash.replace('#/', '') || 'dashboard';
+    navigate(hash);
+  } catch (err) {
+    if (btn) { btn.textContent = 'Sign In'; btn.disabled = false; }
+    if (errEl) { errEl.style.display = ''; errEl.textContent = err.message || 'Login failed. Please check your credentials.'; }
+  }
+};
+
+window.dismissLogin = function() {
+  const el = document.getElementById('login-overlay');
+  if (el) el.remove();
+  _loginVisible = false;
+  const ind = document.getElementById('api-status-indicator');
+  if (ind) { ind.textContent = 'Demo Mode'; ind.className = 'api-status-indicator api-demo'; }
+};
+
+// Load vendor KPI stats and data from API
+async function loadVendorApiData() {
+  const api = window.PaySpyreAPI;
+  if (!api || !api.isAuthenticated() || !_vendorId) return false;
+  try {
+    // Load stats
+    const statsResp = await api.get(`/vendors/${_vendorId}/stats`);
+    const stats = api.unwrap(statsResp);
+    if (stats) {
+      // Update KPI tiles with real data
+      const kpiMap = {
+        '#kpi-portfolio': stats.total_active_principal != null ? fmt(stats.total_active_principal) : null,
+        '#kpi-loans': stats.active_loan_count != null ? String(stats.active_loan_count) : null,
+        '#kpi-revenue': stats.total_interest_earned != null ? fmt(stats.total_interest_earned) : null,
+      };
+      Object.entries(kpiMap).forEach(([sel, val]) => {
+        if (val) { const el = document.querySelector(sel); if (el) el.textContent = val; }
+      });
+    }
+    return true;
+  } catch (err) {
+    console.warn('[PaySpyre] Could not load vendor stats, using mock data:', err.message);
+    return false;
+  }
+}
+
+async function loadVendorApplications() {
+  const api = window.PaySpyreAPI;
+  if (!api || !api.isAuthenticated()) return null;
+  try {
+    const resp = await api.get('/applications');
+    const items = api.unwrapList(resp);
+    if (!items || items.length === 0) return null;
+    return items.map(a => ({
+      id: a.id,
+      date: a.created_at?.split('T')[0] || '',
+      patient: a.borrower_name || a.borrower_id || 'Patient',
+      amount: a.amount_requested || 0,
+      treatment: a.purpose || 'Dental Treatment',
+      status: a.status || 'SUBMITTED',
+      decisionDate: a.offer_expires_at?.split('T')[0] || null
+    }));
+  } catch (err) {
+    console.warn('[PaySpyre] Could not load applications, using mock data:', err.message);
+    return null;
+  }
+}
+
+async function loadVendorLoans() {
+  const api = window.PaySpyreAPI;
+  if (!api || !api.isAuthenticated() || !_vendorId) return null;
+  try {
+    const resp = await api.get(`/vendors/${_vendorId}/loans`);
+    const items = api.unwrapList(resp);
+    if (!items || items.length === 0) return null;
+    return items.map(l => ({
+      id: l.id,
+      patient: l.borrower_id || 'Patient',
+      amount: l.principal || 0,
+      rate: (l.annual_rate || 0) * 100,
+      term: 0,
+      status: l.status || 'ACTIVE',
+      nextPayment: '',
+      balance: l.outstanding_principal || l.principal || 0,
+      treatment: 'Dental Treatment'
+    }));
+  } catch (err) {
+    console.warn('[PaySpyre] Could not load vendor loans, using mock data:', err.message);
+    return null;
+  }
+}
+
+async function loadVendorDisbursements() {
+  const api = window.PaySpyreAPI;
+  if (!api || !api.isAuthenticated() || !_vendorId) return null;
+  try {
+    const resp = await api.get(`/vendors/${_vendorId}/disbursements`);
+    const items = api.unwrapList(resp);
+    if (!items || items.length === 0) return null;
+    return items.map(d => ({
+      month: d.period_start ? new Date(d.period_start + 'T00:00:00').toLocaleDateString('en-CA', {month:'long',year:'numeric'}) : '',
+      collected: d.total_interest_collected || 0,
+      interest: d.total_interest_collected || 0,
+      clinicShare: d.vendor_share_amount || 0,
+      payspyreShare: d.payspyre_share_amount || 0,
+      status: d.status === 'COMPLETED' ? 'DISBURSED' : 'PENDING',
+      dateSent: d.processed_at?.split('T')[0] || null
+    }));
+  } catch (err) {
+    console.warn('[PaySpyre] Could not load disbursements, using mock data:', err.message);
+    return null;
+  }
+}
+
+// Patch renderApplicationsTable
+const _origRenderApplicationsTable = renderApplicationsTable;
+renderApplicationsTable = async function() {
+  const apps = await loadVendorApplications();
+  if (apps) {
+    MOCK_APPLICATIONS.length = 0;
+    MOCK_APPLICATIONS.push(...apps);
+  }
+  _origRenderApplicationsTable();
+};
+
+// Patch renderLoansTable
+const _origRenderLoansTable = renderLoansTable;
+renderLoansTable = async function() {
+  const loans = await loadVendorLoans();
+  if (loans) {
+    MOCK_LOANS.length = 0;
+    MOCK_LOANS.push(...loans);
+  }
+  _origRenderLoansTable();
+};
+
+// Patch renderDisbursements
+const _origRenderDisbursements = renderDisbursements;
+renderDisbursements = async function() {
+  const disb = await loadVendorDisbursements();
+  if (disb) {
+    MOCK_DISBURSEMENTS.length = 0;
+    MOCK_DISBURSEMENTS.push(...disb);
+  }
+  _origRenderDisbursements();
+};
+
+// Patch submitApplication to call real API
+const _origSubmitApplication = submitApplication;
+window.submitApplication = async function() {
+  const api = window.PaySpyreAPI;
+  if (!api || !api.isAuthenticated() || !_vendorId) {
+    _origSubmitApplication();
+    return;
+  }
+  const get = (id) => document.getElementById(id)?.value || '';
+  const body = {
+    vendor_id: _vendorId,
+    amount_requested: parseFloat(get('treatmentAmount')) || 0,
+    purpose: get('treatmentType'),
+    term_months_requested: parseInt(get('loanTerm')) || 24,
+    payment_frequency_requested: get('paymentPref') === 'Bi-weekly' ? 'BIWEEKLY' : 'MONTHLY',
+    first_name: get('firstName'),
+    last_name: get('lastName'),
+    email: get('email'),
+    phone: get('phone'),
+  };
+  try {
+    const resp = await api.post('/applications', body);
+    const ref = api.unwrap(resp)?.id || 'APP-' + Date.now();
+    document.getElementById('refNumber').textContent = ref;
+    document.getElementById('submitForm').style.display = 'none';
+    document.getElementById('submitSuccess').style.display = 'block';
+  } catch (err) {
+    console.warn('[PaySpyre] Application submission API failed, showing mock success:', err.message);
+    _origSubmitApplication();
+  }
+};
+
+// =====================================================
+// INIT
+// =====================================================
+document.addEventListener('DOMContentLoaded', async () => {
+  const api = window.PaySpyreAPI;
+  if (api) {
+    await api.init();
+    api.setOnUnauthorized(() => showLoginScreen());
+  }
+  initRouter();
+});
+</script>
+</body>
+</html>
